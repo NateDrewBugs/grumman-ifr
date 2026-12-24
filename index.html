@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Grumman IFR">
+<link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><link rel="manifest" href="manifest.json">
+<style>body{margin:0}:root{padding-top:env(safe-area-inset-top,0px)}[hidden]{display:none!important}</style>
+<script>if(!location.hash)history.replaceState(null,'','#grumman')</script>
+<title>430 trainer</title>
+<meta name="description" content="Interactive training simulator for a Garmin GNS 430 style GPS, nav and com radio, used in a phone browser. A second mode is a flat-panel IFR trainer for a Grumman AA-1C with two G5s and two 430s, hand flown with an on-screen stick. Turn dual knobs, press keys, tune radios, fly direct-to, flight plans, ILS and GPS approaches, holds and missed approaches. Shows terrain colored by height and a map with water, roads and cities. Has guided lessons, test mode, a moving map and a CDI on a light grey instrument panel.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&family=Share+Tech+Mono&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#cfcdc7,#232325);--ink:light-dark(#1b1b1d,#efeeea);--card:light-dark(#fff,#313134);--mute:light-dark(#54534f,#b5b3ad);--line:light-dark(#b3b0a8,#4a4a4e);--mag:light-dark(#a8106f,#ff7fcd);--on:light-dark(#fff,#1b1b1d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:500 16px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+main{max-width:1240px;margin:auto;padding-block:12px 40px;padding-left:max(3vw,16px,env(safe-area-inset-left,0px));padding-right:max(3vw,16px,env(safe-area-inset-right,0px));display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+h1{font-size:24px;line-height:1.1;margin:0;font-weight:700}h2{font-size:19px;margin:0 0 6px;font-weight:700}
+p{margin:0}.mute{color:var(--mute);font-size:14px}
+button,input,select{font:600 16px Barlow,system-ui,sans-serif;color:inherit}
+button{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:pointer}
+:focus-visible{outline:3px solid var(--mag);outline-offset:2px}
+.card{background:var(--card);border-radius:10px;padding:12px 14px}
+.b{min-height:44px;padding:6px 14px;border-radius:8px;border:1px solid var(--line);background:transparent}
+.b.p{background:var(--mag);border-color:var(--mag);color:var(--on)}.b[aria-pressed=true]{background:var(--ink);color:var(--card)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#step{min-height:3em;font-size:17px}#bar{height:5px;background:var(--line);border-radius:3px;margin:8px 0;overflow:hidden}#bar i{display:block;height:100%;background:var(--mag);width:0}
+.box{container-type:inline-size}
+.unit{background:linear-gradient(#38383b,#242426);color:#f1f0ec;border-radius:12px;padding:10px;box-shadow:inset 0 1px #6a6a6e,0 3px 0 #0f0f10,0 9px 16px #0005;display:grid;gap:8px;grid-template-areas:"s" "l" "r" "k" "n"}
+.scr{grid-area:s;background:#000;border-radius:5px;padding:4px;box-shadow:inset 0 0 0 2px #0a0a0a,0 0 0 1px #55555a}
+canvas{display:block;width:100%;aspect-ratio:240/128}
+.L,.R,.K{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.L{grid-area:l}.R{grid-area:r}.K{grid-area:k;grid-template-columns:repeat(5,minmax(0,1fr))}
+.R{grid-template-columns:repeat(6,minmax(0,1fr))}
+.key{min-height:44px;padding:0;border:0;border-radius:7px;background:linear-gradient(#57575c,#424246);color:#fff;font-size:14px;line-height:1.05;box-shadow:inset 0 1px #85858a,0 2px 0 #111}
+.key:active,.key.dn{transform:translateY(2px);box-shadow:inset 0 1px 3px #000}
+.hint{animation:g 1s infinite alternate;outline:3px solid #ff7fcd;outline-offset:1px}@keyframes g{to{outline-color:#ff7fcd44}}
+.N{grid-area:n;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.kn{display:grid;justify-items:center;gap:6px}
+.dial{width:124px;height:124px;border-radius:50%;position:relative;touch-action:none;cursor:grab;background:repeating-conic-gradient(#5b5b60 0 5deg,#36363a 5deg 10deg);box-shadow:0 4px 7px #000a}
+.dial i{position:absolute;inset:7px;border-radius:50%;background:linear-gradient(150deg,#5a5a5f,#2a2a2d)}
+.dial b{position:absolute;inset:32px;border-radius:50%;background:repeating-conic-gradient(#77777c 0 8deg,#46464a 8deg 16deg);box-shadow:0 2px 6px #000}
+.dial b::after{content:"";position:absolute;inset:5px;border-radius:50%;background:linear-gradient(150deg,#6e6e73,#3a3a3e)}
+.dial span{position:absolute;inset:0;display:grid;place-items:center;font:600 13px Barlow,sans-serif;text-align:center;line-height:1.1;pointer-events:none}
+.pm{display:grid;grid-template-columns:44px 1fr 44px;width:100%;max-width:170px;align-items:center;text-align:center;font-size:14px;gap:2px}.pm button{font-size:20px}
+.ind{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:14px;align-items:center}
+svg{display:block;width:100%}
+.pair{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;text-align:center;gap:4px}.pair .b{padding:0}
+.ctl{display:grid;gap:6px}
+#less{display:grid;gap:0}#less button{all:unset;box-sizing:border-box;cursor:pointer;padding:9px 0;min-height:44px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;font-weight:600}
+#less button:focus-visible{outline:3px solid var(--mag)}#less [aria-current=true]{color:var(--mag)}#less span{color:var(--mute);font-size:14px;font-weight:500;flex:none}
+input{width:6.5em;min-height:44px;border:1px solid var(--line);border-radius:8px;background:transparent;padding:0 10px;text-transform:uppercase}
+@container(min-width:720px){.unit{grid-template-columns:112px minmax(0,1fr) 112px;grid-template-areas:"l s r" "k k k" "n n n";align-items:stretch}.L,.R{grid-template-columns:1fr;align-content:space-between}.N{max-width:520px;width:100%;margin:auto}}
+@media(max-width:600px){.ind{grid-template-columns:minmax(0,1fr)}#cd{max-width:200px;margin:auto}}
+@media(min-width:1080px){#les430{grid-template-columns:minmax(0,1fr) 350px;grid-template-areas:"u st" "u le" "i le" "i ab";grid-template-rows:auto auto auto 1fr}#stp{grid-area:st;align-self:start}.box{grid-area:u}#ins{grid-area:i;align-self:start}#les{grid-area:le}#abt{grid-area:ab;align-self:start}}
+#hd{justify-content:space-between;max-width:1240px;margin:auto;padding-top:12px;padding-left:max(3vw,16px,env(safe-area-inset-left,0px));padding-right:max(3vw,16px,env(safe-area-inset-right,0px))}
+#hd a{display:flex;align-items:center;text-decoration:none;color:inherit;font-weight:600}#hd a[aria-current=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+main[hidden]{display:none}
+#gtop{position:sticky;top:env(safe-area-inset-top,0px);z-index:3;background:#19191b;border-radius:8px;padding:5px;display:grid;gap:5px;box-shadow:0 5px 10px #0005}
+#gw{aspect-ratio:320/80;border-radius:3px;max-height:64px;object-fit:cover}#g5{display:grid;grid-template-columns:1fr 1fr;gap:5px}#g5 canvas{aspect-ratio:4/3;border-radius:4px;box-shadow:0 0 0 1px #55555a}
+@media(max-width:999px){#g5[data-big=ga],#g5[data-big=gh]{grid-template-columns:1fr;justify-items:center}#g5[data-big=ga] #gh,#g5[data-big=gh] #ga{display:none}#g5[data-big] canvas{max-width:400px}}
+.gb{height:5px;background:var(--line);border-radius:3px;margin:8px 0;overflow:hidden}.gb i{display:block;height:100%;background:var(--mag);width:0}
+.g5g{display:grid;gap:6px 18px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.gu{display:grid;grid-template-areas:none!important;grid-template-columns:minmax(0,1fr)!important}.gu>*{grid-area:auto!important}.gu .L{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+.two{display:grid;gap:8px}.us{padding:3px;border:2px solid #0a0a0a;border-radius:6px;background:#000}.us[aria-pressed=true]{border-color:#ff7fcd}#gc2{width:120px;aspect-ratio:1;margin:auto}
+.tabs span{font-size:14px}.tabs .key{padding:0 14px}.tabs .key[aria-pressed=true]{background:#f1f0ec;color:#1b1b1d}
+.lsx button{all:unset;box-sizing:border-box;width:100%;cursor:pointer;padding:9px 0;min-height:44px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;font-weight:600}.lsx small{display:block;font-size:14px;font-weight:500;color:var(--mute)}.lsx span{color:var(--mute);font-size:14px;flex:none}#gbt{margin-top:8px}.lsx button>div{flex:1}.lsx [aria-current=true]{color:var(--mag)}.lsx button:focus-visible{outline:3px solid var(--mag)}
+.frm{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center}.frm input,.frm select{width:100%;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--card);padding:0 10px}
+.gr{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:7px 0}.gr div{grid-column:1/-1;height:8px;background:var(--line);border-radius:4px;overflow:hidden}.gr div i{display:block;height:100%;background:var(--mag)}.gr small{grid-column:1/-1;color:var(--mute);font-size:14px}
+.tr{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));margin-top:10px}.tr canvas{aspect-ratio:300/160}
+#gbot{position:sticky;bottom:0;z-index:3;margin-inline:-16px;background:#19191b;color:#f1f0ec;padding:8px max(16px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));display:grid;grid-template-columns:128px minmax(0,1fr) 44px;gap:12px;align-items:center;border-radius:10px 10px 0 0}
+#stk{width:128px;height:128px;border-radius:14px;background:#2c2c2f;box-shadow:inset 0 0 0 1px #55555a;position:relative;touch-action:none;cursor:grab}#stk i{position:absolute;inset:0;background:linear-gradient(#55555a,#55555a) center/1px 80% no-repeat,linear-gradient(#55555a,#55555a) center/80% 1px no-repeat}#stk b{position:absolute;left:40px;top:40px;width:48px;height:48px;border-radius:50%;background:linear-gradient(150deg,#d8d6d0,#8f8d88);box-shadow:0 3px 6px #000}
+.bc{display:grid;gap:6px;font-size:14px}.bc .b{padding:6px 10px;border-color:#6a6a6e;font-size:15px}.bc .b.p{background:#ff7fcd;border-color:#ff7fcd;color:#1b1b1d}
+#thr{writing-mode:vertical-lr;direction:rtl;width:44px;height:128px;margin:0;padding:0;border:0;accent-color:#ff7fcd;touch-action:none}
+@media(min-width:1000px){#ifr:not([hidden]){grid-template-columns:minmax(0,400px) minmax(0,1fr) minmax(0,300px);grid-template-areas:"t u s" "t u d" "t u f" "g u f" "e e e" "a a a" "b b b";align-items:start}#gtop{grid-area:t;position:static}#g5{grid-template-columns:1fr}#gst{grid-area:s}#gdb{grid-area:d}#g5c{grid-area:g}.gu{grid-area:u!important}#gfl{grid-area:f}#gse{grid-area:e}#gab{grid-area:a}#gbot{grid-area:b;grid-template-columns:128px minmax(0,260px) 44px;justify-content:center}#gse .frm{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.only,#gs2{display:none}
+@container(max-width:719.9px){.unit{grid-template-areas:none;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.unit>.scr,.unit>.N{grid-area:auto;grid-column:1/-1}.L,.R,.K{display:contents}
+.box .unit>.N{grid-area:auto;grid-column:1/-1;gap:8px;max-width:none}.box .kn{grid-template-columns:44px minmax(0,1fr) 44px;gap:5px;align-items:center}.box .pm{display:contents}.box .pm span,.box .kn>.key{display:none}
+.box .dial{width:80px;height:80px;grid-column:2;grid-row:1/3}.box .dial b{inset:20px}.box .dial span{font-size:11px}.box .pm button{width:44px;height:44px;line-height:1;font-size:17px}.box .pm button::before{content:"Large";display:block;font-size:13px}.box .dial+.pm+.pm button::before{content:"Small"}
+.box .pm button:first-child{grid-column:1;grid-row:1}.box .pm button:last-child{grid-column:3;grid-row:1}.box .dial+.pm+.pm button{grid-row:2}
+}
+@media(max-width:999px){.only{display:block}.gu .L,.gu .K,.gu .N,.gu .tabs{display:none}
+#ifr.keys #gbot,#ifr.keys #gw{display:none}#ifr.keys #gtop{position:fixed;top:env(safe-area-inset-top,0px);left:max(3vw,16px,env(safe-area-inset-left,0px));right:max(3vw,16px,env(safe-area-inset-right,0px));z-index:5}
+#ifr.keys .gu{position:fixed;left:0;right:0;bottom:0;z-index:4;border-radius:12px 12px 0 0;padding:8px max(12px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));grid-template-columns:repeat(7,minmax(0,1fr))!important;gap:6px 5px;max-height:calc(100% - env(safe-area-inset-top,0px));overflow-y:auto}
+#ifr.keys .gu>.two,#ifr.keys .gu>.N,#ifr.keys .gu>.tabs,#ifr.keys .gu>#gs2{grid-column:1/-1!important}#ifr.keys .gu .L,#ifr.keys .gu .K{display:contents}#ifr.keys .gu .N{display:grid}#ifr.keys .us[aria-pressed=false],#ifr.keys #gc2,#ifr.keys .tabs span{display:none}
+#ifr.keys .us{max-width:560px;width:100%;margin:auto}#ifr.keys .gu .key{font-size:13px}#ifr.keys .gu [data-u=ent]{order:1;grid-column:span 2}#ifr.keys .gu .N{order:2}
+#ifr.keys .tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}#ifr.keys .tabs .key{padding:0;font-size:14px}#gp2{background:#ff7fcd;color:#1b1b1d}
+#ifr.keys #gs2{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14px;line-height:1.25}
+#ifr.keys .N{grid-area:auto;gap:8px;max-width:none}#ifr.keys .kn{grid-template-columns:44px minmax(0,1fr) 44px;gap:5px;align-items:center}#ifr.keys .pm{display:contents}#ifr.keys .pm span,#ifr.keys .kn>.key{display:none}
+#ifr.keys .dial{width:80px;height:80px;grid-column:2;grid-row:1/3}#ifr.keys .dial b{inset:20px}#ifr.keys .dial span{font-size:11px}#ifr.keys .pm button{width:44px;height:44px;line-height:1;font-size:17px}#ifr.keys .pm button::before{content:"Large";display:block;font-size:13px}#ifr.keys .dial+.pm+.pm button::before{content:"Small"}
+#ifr.keys .pm button:first-child{grid-column:1;grid-row:1}#ifr.keys .pm button:last-child{grid-column:3;grid-row:1}#ifr.keys .dial+.pm+.pm button{grid-row:2}
+}
+@media(max-width:999px) and (max-height:700px){#ifr.keys #gs2{display:none}#ifr.keys #g5{max-width:270px;margin:auto}}
+#gv{position:relative;height:64px;overflow:hidden;border-radius:3px;background:#b4babf}#gv #gw{height:64px}#g3,#gfg{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto}#gfg{touch-action:none}#ifr:not(.out) #gfg{opacity:0}
+#gtxt,.lkb,#gsw,#gmenu,#gback{display:none}
+html:has(#ifr.lock:not(.menu):not([hidden])){overflow:hidden}
+#ifr.menu #gtop,#ifr.menu .gu,#ifr.menu #gbot{display:none!important}#ifr.menu #gback{display:block;position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+#ifr.lock:not(.menu)>.card{display:none}#ifr.lock #gmenu{display:block}
+#ifr.out:not(.menu) .gu{display:none}#ifr.out:not(.menu) #gtop{position:static;display:block;background:none;box-shadow:none}
+#ifr.out:not(.menu) #gv{position:fixed;inset:0;z-index:20;height:auto;border-radius:0}
+#ifr.out:not(.menu) #g5{position:fixed;z-index:21;left:50%;transform:translateX(-50%);bottom:calc(176px + env(safe-area-inset-bottom,0px));width:min(330px,100% - 32px);grid-template-columns:1fr 1fr}#ifr.out:not(.menu) #g5 canvas{display:block}
+#ifr.out:not(.menu) #gbot{display:block;position:static;padding:0;margin:0;background:none}
+#ifr.out #stk,#ifr.out #thr,#ifr.out .bc{position:fixed;z-index:22}#ifr.out #stk{left:max(14px,env(safe-area-inset-left,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));background:#2c2c2fb0}#ifr.out #thr{right:max(14px,env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));height:140px}
+#ifr.out .bc{right:max(68px,calc(54px + env(safe-area-inset-right,0px)));bottom:calc(14px + env(safe-area-inset-bottom,0px));width:150px}#ifr.out .bc .row{gap:6px}#ifr.out .bc .b,.lkb{background:#19191bd0;color:#fff}#ifr.out .bc .b.p{background:#ff7fcd;color:#1b1b1d}#ifr.out #guse,#ifr.out #gpw{display:none}
+#ifr.out .lkb{display:block;position:absolute;top:38%;z-index:2;border-color:#6a6a6e;font-size:14px;padding:6px 10px;touch-action:none}#gll{left:max(10px,env(safe-area-inset-left,0px))}#glr{right:max(10px,env(safe-area-inset-right,0px))}
+#ifr.out #gtxt{display:block;position:absolute;z-index:2;top:calc(10px + env(safe-area-inset-top,0px));left:max(12px,env(safe-area-inset-left,0px));right:12px;max-width:520px;background:#19191bcc;color:#fff;border-radius:8px;padding:8px 12px;font-size:15px;line-height:1.3}#ifr.out #gtxt.sm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:180px}
+@media(orientation:landscape) and (max-height:520px){
+#ifr.out:not(.menu) #g5{bottom:calc(6px + env(safe-area-inset-bottom,0px));width:min(290px,40vw)}#ifr.out #stk{bottom:calc(8px + env(safe-area-inset-bottom,0px))}
+#ifr.out .bc{top:calc(8px + env(safe-area-inset-top,0px));bottom:auto;right:max(12px,env(safe-area-inset-right,0px));width:auto}#ifr.out .bc .row{flex-wrap:nowrap}#ifr.out #gtxt{max-width:calc(100% - 400px)}
+#ifr.land:not(.menu):not(.out){position:fixed;inset:0;z-index:20;max-width:none;margin:0;background:#19191b;display:grid;grid-template-columns:auto minmax(0,1fr) 152px;gap:8px;padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));align-items:start}
+#ifr.land:not(.menu):not(.out) #gv{display:none}#ifr.land.keys:not(.menu) #gtop{position:static;padding:0;box-shadow:none}#ifr.land.keys:not(.menu) #g5{display:grid;grid-template-columns:auto;gap:4px;max-width:none;margin:0}#ifr.land.keys:not(.menu) #g5 canvas{display:block;width:calc((50dvh - 12px)*1.3333)}
+#ifr.land.keys:not(.menu) .gu{position:static;max-height:calc(100dvh - 10px);padding:0;background:none;box-shadow:none;gap:5px}#ifr.land.keys .us{max-width:calc((100dvh - 208px)*1.875)}#ifr.land.keys .gu .tabs,#ifr.land.keys #gs2{display:none}#ifr.land.keys .gu .L .key,#ifr.land.keys .gu .K .key{min-height:38px}#ifr.land.keys .pm button{height:39px}
+#ifr.land.keys:not(.menu) #gbot{display:grid;position:static;margin:0;padding:0;background:none;grid-template-columns:104px 40px;gap:8px}#ifr.land.keys #gbot .bc{grid-column:1/-1;order:-1}#ifr.land.keys .bc .row{display:grid;grid-template-columns:1fr 1fr;gap:5px}#ifr.land.keys .bc .b{font-size:14px;padding:4px;min-height:40px}#ifr.land.keys #guse{display:none}#ifr.land.keys #gsw,#ifr.land.keys #gview{display:block;grid-column:1/-1}#ifr.land.keys #gsw{order:3}#ifr.land.keys #gmenu{order:4;grid-column:1/-1}#ifr.land.keys #gpw{display:none}
+#ifr.land.keys #stk{width:104px;height:104px}#ifr.land.keys #stk b{left:32px;top:32px;width:40px;height:40px}#ifr.land.keys #thr{height:104px;width:40px}}
+@media(prefers-reduced-motion:reduce){.hint{animation:none}}
+</style>
+</head><body>
+<header id="hd" class="row"><h1>430 trainer</h1><nav class="row" aria-label="Mode"><a class="b" id="m1" href="#lessons">430 lessons</a><a class="b" id="m2" href="#grumman">Grumman IFR</a></nav><span class="mute">Training only. Not for navigation.</span></header>
+<main id="les430">
+<section class="card" id="stp" aria-live="polite"><h2 id="lt">Loading the database</h2><p id="step">Airports and navaids are on their way.</p><div id="bar"><i></i></div><div class="row" id="lb"></div></section>
+<div class="box"><section class="unit" aria-label="GPS nav com unit">
+<div class="scr"><canvas id="cv" role="img" aria-label="Unit display"></canvas></div>
+<div class="L"><button class="key" data-k="cf">COM ⇄</button><button class="key" data-k="vf">VLOC ⇄</button><button class="key" data-k="sq">C squelch</button><button class="key" data-k="id">V ident</button></div>
+<div class="R"><button class="key" data-k="up" aria-label="Range up, zoom out">RNG ▲</button><button class="key" data-k="dn" aria-label="Range down, zoom in">RNG ▼</button><button class="key" data-k="dto" aria-label="Direct-to" style="font-size:20px">D→</button><button class="key" data-k="menu">MENU</button><button class="key" data-k="clr">CLR</button><button class="key" data-k="ent">ENT</button></div>
+<div class="K"><button class="key" data-k="cdi">CDI</button><button class="key" data-k="obs">OBS</button><button class="key" data-k="msg">MSG</button><button class="key" data-k="fpl">FPL</button><button class="key" data-k="proc">PROC</button></div>
+<div class="N" id="kn"></div>
+</section></div>
+<section class="card" id="ins"><h2>Aircraft and CDI</h2><div class="ind"><svg id="cd" viewBox="0 0 200 200" role="img" aria-label="Course deviation indicator"></svg>
+<div class="ctl"><div class="pair"><button class="b" data-c="crs-">−</button><span id="o1"></span><button class="b" data-c="crs+">+</button></div>
+<div class="pair"><button class="b" data-c="hdg-">−</button><span id="o2"></span><button class="b" data-c="hdg+">+</button></div>
+<div class="pair"><button class="b" data-c="alt-">−</button><span id="o3"></span><button class="b" data-c="alt+">+</button></div>
+<div class="pair"><button class="b" data-c="spd-">−</button><span id="o4"></span><button class="b" data-c="spd+">+</button></div></div></div>
+<div class="row" style="margin-top:10px"><button class="b" id="ap"></button><button class="b" id="ts"></button><button class="b" id="pz"></button><form class="row" id="pf"><label for="pl">Start over</label><input id="pl" maxlength="4" autocapitalize="characters" autocomplete="off" placeholder="KSQL"><button class="b">Go</button></form></div><p class="mute" id="pm" role="status"></p></section>
+<section class="card" id="les"><h2>Lessons</h2><div id="less"></div></section>
+<section class="card mute" id="abt"><h2 style="color:var(--ink)">Using the knobs</h2><p>Drag around the outer ring for the large knob and the centre for the small knob, or use the plus and minus buttons. Tap the centre to push. Hold CLR for the default NAV page, and hold COM ⇄ for 121.5.</p><p style="margin-top:8px">Airports, runways, frequencies and navaids come from OurAirports open data and can be wrong or out of date. Approach fixes and localizer frequencies are made up for practice. Terrain is NASA SRTM30, about half a mile per cell with peaks estimated, so it can miss summits and shows no towers or other obstacles. Coasts, water, roads, borders and cities are from Natural Earth. Traffic, arrivals, departures, intersections, user waypoints and airspace pages are not included. Unofficial, and not connected with Garmin. Always train with the approved manual for your aircraft.</p></section>
+</main>
+<main id="ifr" hidden></main>
+<script src="sim.js"></script>
+<script>
+{const f=()=>{const g=location.hash=='#grumman',a=document.getElementById('les430'),b=document.getElementById('ifr');a.hidden=g;b.hidden=!g;window.IFRMODE=g;document.getElementById('m1').setAttribute('aria-current',!g);document.getElementById('m2').setAttribute('aria-current',g);if(g&&!window.ifrOn){window.ifrOn=1;const s=document.createElement('script');s.src='ifr.js';s.onerror=()=>{b.textContent='The Grumman trainer did not load. Check your connection and reload.'};document.body.append(s)}};
+for(const[i,h]of[['m1','lessons'],['m2','grumman']])document.getElementById(i).onclick=e=>{e.preventDefault();location.hash=h;f();scrollTo(0,0)};addEventListener('hashchange',f);f()}
+</script>
+
+</body></html>
