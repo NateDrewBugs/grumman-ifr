@@ -1,0 +1,10 @@
+# builds site/ for GitHub Pages from index.html, sim.js and ifr.js
+import shutil,re,time,os
+b=open('index.html').read();k=b.index('<header id="hd"');v=time.strftime('%y%m%d%H%M')
+head,body=b[:k],b[k:]
+head=head.replace('<meta name="claude:viewport-fit-sides" content="cover">\n','').replace('name="claude:search"','name="description"')
+body=body.replace('src="sim.js"',f'src="sim.js?v={v}"').replace("s.src='ifr.js'",f"s.src='ifr.js?v={v}'")
+old=open('site/index.html').read();pre=old[:old.index('<title>')]
+open('site/index.html','w').write(pre+head+'</head><body>\n'+body+'\n</body></html>\n')
+for f in('sim.js','ifr.js'):shutil.copy(f,'site/')
+for f in('ifr.src.js','mkifr.py','deploy.py'):shutil.copy(f,'site/src/')
