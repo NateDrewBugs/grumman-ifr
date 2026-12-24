@@ -181,21 +181,23 @@ const ind=()=>AC.alt+(AC.baro-AC.qnh)*1000,field=()=>{const a=AC.apt;return a&&d
 const ground=()=>{const G=hgt(AC.la,AC.lo);if(G!=null)return G;const f=field();if(f!=null)return f;const n=near('A',1)[0];if(n&&dist(AC,n)<3)return n.el;return Math.max(0,elev(AC.la,AC.lo)-250)};
 const agl=()=>AC.alt-(AC.apt?.el||0),inCloud=()=>agl()>AC.cig;
 let nz=[0,0,0];
-const IDL=.13; // extra sink with the power off: no prop blast over the wing root
 const GE=ag=>{const h=((Math.max(0,ag)+3.6)*16/24.5)**2;return h/(1+h)}; // induced drag left near the ground: McCormick's formula, 24.5 ft span, low wing
 const core=(h,x,y,g,rough)=>{const s=Math.sqrt(sig()),tas=AC.ias/s,V=Math.max(12,tas*1.6878),Q1=qp()*SW,ag=AC.alt-g,ph=GE(ag),sm=stk(),real=SET.rud=='real',w=AC.wind;
 AC.gam=Math.asin(cl(AC.vz/V,-.95,.95))/R;
 // lift and drag
-let CL=.085*(1.325/(1+.325*ph))*(AC.pitch-(AC.gnd&&tas<12?0:AC.gam)+2+3*AC.flap);const mx=CLm(),st=CL>mx;if(st)CL=mx-Math.min(.38,(CL-mx)*.55);CL=Math.max(CL,-.8);const L=Q1*CL,cb=Math.cos(AC.bank*R),D=Q1*(.0377+.038*AC.flap+.068*ph*CL*CL+.16*Math.max(0,CL-1.05)**2+IDL*Math.max(0,CL-.8)**1.5*cl(1-bhp(AC.thr)/22,0,1)+.00022*AC.beta**2),T=thrust(AC.thr),pw=SET.rud=='full'?0:Math.max(0,T)/Math.max(Q1,700),
+let CL=.085*(1.325/(1+.325*ph))*(AC.pitch-(AC.gnd&&tas<12?0:AC.gam)+2+3*AC.flap);const mx=CLm(),st=CL>mx;if(st)CL=mx-Math.min(.38,(CL-mx)*.55);CL=Math.max(CL,-.8);const L=Q1*CL,cb=Math.cos(AC.bank*R),D=Q1*(.0377+.038*AC.flap+.068*ph*CL*CL+.16*Math.max(0,CL-1.05)**2+.00022*AC.beta**2),T=thrust(AC.thr),pw=SET.rud=='full'?0:Math.max(0,T)/Math.max(Q1,700),
 // P-factor and slipstream: nose left, worse with power, low speed and nose-up angle. Rigged to cancel in cruise.
 PF=SET.rud=='full'?0:.8-pw*(14+2*cl(AC.pitch-AC.gam,0,16));
 // landing gear: two mains just behind the balance point, nosewheel ahead
 const xn=-(ag+4.9*Math.sin((AC.pitch-1.2)*R)),vn=AC.vz+AC.q*R*4.9,Nm=ag<0?cl(-10700*ag-(AC.vz<0?400:130)*AC.vz,0,9000):0,Nn=xn>0?cl(5200*xn-(vn<0?210:70)*vn,0,4200):0,N=Nm+Nn,wow=N>0,ld=cl(N/WT,0,1);
-AC.vz+=32.174*((L*cb+N)/WT-Math.cos(AC.gam*R))*h;AC.stall=st&&!wow&&AC.ias>30;
+const az=32.174*((L*cb+N)/WT-Math.cos(AC.gam*R));AC.vz+=az*h;AC.stall=st&&!wow&&AC.ias>30;
 // pitch
 const free=Math.abs(x)<.03,fy=Math.abs(y)<.03,ae=cl((AC.ias/60)**2,.02,1.5);let pr=y*11;if(fy){pr=0;if(!wow){if(sm=='level'){if(AC.vh==null)AC.vh=Math.abs(AC.vs)<160?0:AC.vs;pr=cl((AC.vh-AC.vs)*.006,-3,3);if(AC.ias<(SET.vs1||57)+6)pr=-2}else if(sm=='off')pr=.06*(AC.ias-AC.trim)+.6*(AC.di||0)}}else AC.vh=null;
+// flare: near the ground the stick sets how the descent changes. Let go and the descent stays as it is while the nose follows the falling speed, until the wing runs out and it settles.
+const fl=sm=='off'||wow?0:cl((40-ag)/18,0,1)*cl((100-AC.ias)/10,0,1)*cl((.7-AC.thr)/.25,0,1),aa=AC.pitch-AC.gam+2+3*AC.flap,am=mx/(.085*1.325/(1+.325*ph))-aa;
+if(fl){let f=y*(y>0?10:7)-.8*az+cl(-2*aa*(AC.di||0)/AC.ias,-1,5)*cl(am/2.5,0,1);if(AC.vz>-1.8&&y<.05&&AC.thr<.4)f-=cl((AC.vz+1.8)*1.1,0,4);if(f>0)f*=cl((am+.3)/2,0,1);pr+=(f-pr)*fl}
 if(wow){AC.q+=(y*(y>0?34:18)-AC.q)*Math.min(1,h*6*ae)+(Nn*4.4-Nm*.55)/1000/R*h;AC.q*=1-h*1.6}else AC.q+=(pr-AC.q)*Math.min(1,h*7);
-AC.pitch=cl(AC.pitch+(AC.q+nz[1]*.5*(1-ld))*h,-30,30);if(AC.stall)AC.pitch-=4*h;if(wow&&AC.pitch>13){AC.pitch=13;AC.q=Math.min(0,AC.q)}
+AC.pitch=cl(AC.pitch+(AC.q+nz[1]*.5*(1-ld))*h,-30,30);if(AC.stall)AC.pitch-=4*(1-.85*fl)*h;if(wow&&AC.pitch>13){AC.pitch=13;AC.q=Math.min(0,AC.q)}
 // roll: the wheels hold the wings level once they carry weight
 AC.p=x*42*cl(ae,0,1)+nz[0]*1.6;if(sm=='hold'&&free)AC.p*=.5;if(sm=='level'&&free)AC.p-=cl(AC.bank*.9,-14,14);else if(sm=='off'&&free&&Math.abs(AC.bank)>32)AC.p+=Math.sign(AC.bank)*1.5;
 if(wow){AC.p=AC.p*(1-ld)-AC.bank*9*Math.max(.25,ld)}else AC.p+=AC.beta*(AC.stall?5:.4)-pw*3;AC.bank=cl(AC.bank+AC.p*h,-80,80);
@@ -533,7 +535,7 @@ const FL=[
 ['Visual landing','Clear day, four miles out. Line up, watch the PAPI lights, land.',()=>{const a=HM(),r=vrw(a);AC.apt=a;if(!r)return null;wx(2e4,25);const h=a.el+1250;air(dest(dest(r.a,r.c+180,4.2),r.c+90,.7),r.c-12,h,85);AC.sa=Math.round((a.el+1000)/100)*100;return[
 [`Runway ${r.n} is ahead at ${a.id}. Look outside and turn to line up with it.`,()=>{const e=D8(brg(AC,r.a)-r.c);return Math.abs(e)<2.5&&hdgE(mg(r.c))<15},{}],
 [`Start down at about ${SET.app||75} kt with flaps. Two red and two white PAPI lights means you are on the glide path. More red is low, more white is high.`,()=>agl()<350,{ias:SET.app||75}],
-['Aim for the numbers. Near the ground close the throttle. Close the throttle and it settles quickly, so keep easing the nose up until the main wheels touch. Then hold BRAKES to stop.',()=>AC.landed&&AC.ias<36,{}]]}],
+['Aim for the numbers. Near the ground close the throttle. At about 25 ft close the throttle and ease back until the descent slows, then relax the stick and let it settle onto the main wheels. Then hold BRAKES to stop.',()=>AC.landed&&AC.ias<36,{}]]}],
 ['Traffic pattern','Take off, fly one left-hand circuit, and land.',()=>{const a=HM(),r=vrw(a);AC.apt=a;if(!r)return null;wx(2e4,25);air(dest(r.a,r.c,.03),r.c,a.el);const pa=a.el+1000,H=x=>N3(Math.round(mg(x)))||360;Object.assign(AC,{up:false,gnd:true,ias:0,gs:0,thr:0,pitch:0,trim:SET.vy||78,sa:Math.round(pa/100)*100,bug:H(r.c)});const al=()=>dist(r.a,AC)*Math.cos(D8(brg(r.a,AC)-r.c)*R);return[
 [`Runway ${r.n}. Full throttle, right rudder to keep it straight, and ease the stick back at 55 to 60 kt.`,()=>!AC.gnd&&agl()>100,{}],
 ['Climb straight ahead to 600 ft above the airport.',()=>agl()>600,{ias:SET.vy||78}],
@@ -542,7 +544,7 @@ const FL=[
 ['Hold downwind. When you pass the runway numbers off your left wing, reduce power and add half flaps.',()=>al()<-.05,{alt:pa}],
 [`When the numbers are about 45° behind your wing, turn left base to ${pad(H(r.c+90))}°.`,()=>hdgE(mg(r.c+90))<20,{}],
 [`Turn left to final, ${pad(H(r.c))}°, and line up.`,()=>hdgE(mg(r.c))<12&&Math.abs(D8(brg(AC,r.a)-r.c))<8,{ias:SET.app||75}],
-['Follow the PAPI down. Close the throttle over the numbers. It settles quickly with the power off, so keep easing the nose up until the main wheels touch, then hold BRAKES to stop.',()=>AC.landed&&AC.ias<36,{}]]}],
+['Follow the PAPI down. Close the throttle over the numbers. At about 25 ft close the throttle and ease back until the descent slows, then relax the stick and let it settle onto the main wheels, then hold BRAKES to stop.',()=>AC.landed&&AC.ias<36,{}]]}],
 ['Sightseeing','A clear day over your home airport. Go anywhere.',()=>{const a=HM();AC.apt=a;wx(2e4,30);air(dest(a,200,3),20,Math.round((a.el+2500)/500)*500,100);return[]}]];
 FL[12]=['Custom flight','',null];FL[12].cust=1;
 const vrw=a=>{if(cust&&CF.rwy&&a.id==CF.apt){const r=vrwN(a,CF.rwy);if(r)return r}const l=a.rw.filter(r=>r.length>3);if(!l.length)return null;const r=l[0],A={la:r[3],lo:r[4]},B={la:r[5],lo:r[6]},c=brg(A,B);return Math.abs(D8(c-AC.wind[0]))<=90?{a:A,b:B,c,n:r[0]}:{a:B,b:A,c:brg(B,A),n:r[1]}};
