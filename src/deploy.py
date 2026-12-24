@@ -7,6 +7,4 @@ body=body.replace('src="sim.js"',f'src="sim.js?v={v}"').replace("s.src='ifr.js'"
 old=open('site/index.html').read();pre=old[:old.index('<title>')]
 open('site/index.html','w').write(pre+head+'</head><body>\n'+body+'\n</body></html>\n')
 for f in('sim.js','ifr.js'):shutil.copy(f,'site/')
-os.makedirs('site/art',exist_ok=True)
-for f in('frame_p','frame_l','compass','wing'):shutil.copy(f'art/{f}.webp','site/art/')
 for f in('ifr.src.js','mkifr.py','deploy.py'):shutil.copy(f,'site/src/')
