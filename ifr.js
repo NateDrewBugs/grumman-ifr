@@ -171,7 +171,7 @@ let SET={home:'KSQL',vs0:53,vs1:57,vfe:100,vno:125,vne:169,vy:78,app:70,hp:125,w
 const keep=()=>{try{localStorage.ifr1=JSON.stringify(SET)}catch{}};
 let WT=1600;const SW=101,sig=()=>Math.pow(1-6.876e-6*Math.max(0,AC.alt),4.256),mg=t=>N3(t-AC.mv),mgs=t=>pad(Math.round(mg(t))%360||360);
 const qp=()=>.5*.0023769*(AC.ias*1.6878)**2,CLm=()=>1.42*(SET.vs1?(57/SET.vs1)**2:1)*(1+.16*AC.flap);
-const alf=(n=1)=>cl(WT*n/(qp()*SW)/.085-2-AC.flap*3,-4,17),drag=(n=1)=>{const c=Math.min(CLm(),WT*n/(qp()*SW));return qp()*SW*(.0377+.038*AC.flap+.068*c*c)},bhp=t=>AC.eng===false?0:SET.hp*(t<.25?cl((t-.06)/.19,0,1)*.25:t)*(1.132*sig()-.132),
+const alf=(n=1)=>cl(WT*n/(qp()*SW)/.085-2-AC.flap*3,-4,17),drag=(n=1)=>{const c=Math.min(CLm(),WT*n/(qp()*SW));return qp()*SW*(.0377+.052*AC.flap+.068*c*c)},bhp=t=>AC.eng===false?0:SET.hp*(t<.25?cl((t-.06)/.19,0,1)*.25:t)*(1.132*sig()-.132),
 // propulsive efficiency set so 115 hp gives the handbook's 126 kt top speed and 700 ft/min climb
 thrust=t=>{const v=Math.max(45,AC.ias/Math.sqrt(sig())*1.6878),e=cl(.632+(v*2700/rpm()-142)*.0024,.45,.82);const dr=-.0125*qp()*SW,p=bhp(t);return AC.eng===false?dr:Math.min(385,p*e*550/v)+dr*cl(1-p/22,0,1)};
 const lvl=()=>{let a=0,b=1;for(let i=0;i<20;i++){const m=(a+b)/2;thrust(m)>drag()?b=m:a=m}return a};
@@ -184,8 +184,8 @@ const GE=ag=>{const h=((Math.max(0,ag)+3.6)*16/24.5)**2;return h/(1+h)}; // indu
 const core=(h,x,y,g,rough)=>{const s=Math.sqrt(sig()),tas=AC.ias/s,V=Math.max(12,tas*1.6878),Q1=qp()*SW,ag=AC.alt-g,ph=GE(ag),real=SET.rud=='real',w=AC.wind;
 AC.gam=Math.asin(cl(AC.vz/V,-.95,.95))/R;
 // lift and drag
-const cb=Math.cos(AC.bank*R),cq=Math.max(.4,cb),aL=.085*1.325/(1+.325*ph),aa=(AC.pitch-(AC.gnd&&tas<12?0:AC.gam))/cq+2+3*AC.flap+(AC.gnd?0:nz[1]),mx=CLm()*1.03,as=mx/aL+1.3,st=aa>as;
-let CL=aL*aa;if(CL>.86*mx)CL=.86*mx+.14*mx*(1-Math.exp(-(CL-.86*mx)/(.14*mx)));if(st)CL-=Math.min(.4,(aa-as)*.035);CL=Math.max(CL,-.8);const L=Q1*CL,D=Q1*((st?Math.min(.12,(aa-as)*.012):0)+.0377+.038*AC.flap+.068*ph*CL*CL+.16*Math.max(0,CL-1.05)**2+.00022*AC.beta**2),T=thrust(AC.thr),pw=SET.rud=='full'?0:Math.max(0,T)/Math.max(Q1,700),
+const cb=Math.cos(AC.bank*R),cq=Math.max(.4,cb),aL=.085*1.325/(1+.325*ph),aa=(AC.pitch-(AC.gnd&&tas<12?0:AC.gam))/cq+2+3*AC.flap+(AC.gnd?0:nz[1]),mx=CLm()*1.01,as=mx/aL+1.6,st=aa>as;
+let CL=aL*aa;if(CL>.92*mx)CL=.92*mx+.08*mx*(1-Math.exp(-(CL-.92*mx)/(.08*mx)));if(st)CL-=Math.min(.5,(aa-as)*.07);CL=Math.max(CL,-.8);const L=Q1*CL,D=Q1*((st?Math.min(.12,(aa-as)*.012):0)+.0377+.052*AC.flap+.068*ph*CL*CL+.16*Math.max(0,CL-1.05)**2+.00022*AC.beta**2),T=thrust(AC.thr),pw=SET.rud=='full'?0:Math.max(0,T)/Math.max(Q1,700),
 // P-factor and slipstream: nose left, worse with power, low speed and nose-up angle. Rigged to cancel in cruise.
 PF=SET.rud=='full'?0:.8-pw*(14+2*cl(AC.pitch-AC.gam,0,16));
 // landing gear: two mains just behind the balance point, nosewheel ahead
@@ -193,19 +193,19 @@ const xn=-(ag+4.9*Math.sin((AC.pitch-1.2)*R)),vn=AC.vz+AC.q*R*4.9,Nm=ag<0?cl(-10
 const az=32.174*((L*cb+N)/WT-Math.cos(AC.gam*R));AC.vz+=az*h;AC.stall=st&&!wow&&AC.ias>30;
 // pitch: the tail pulls the wing toward the angle that trim and elevator ask for, resisted by damping. Units are deg/s2.
 const Qn=(AC.ias/70)**2,vr=tas/75,A0=Math.min(15,WT/(.5*.0023769*(AC.trim*1.6878)**2*SW)/.085);AC.ev=(AC.ev||0)+(y-(AC.ev||0))*Math.min(1,h*14);
-const ac=A0+AC.ev*(AC.ev>0?13:12)+(Math.max(T,-40)-100)/300-.3*AC.flap-(1-ph)*3,qb=AC.q*cq+(wow?0:(AC.tr||0)*Math.sin(AC.bank*R)),gd=wow?0:az/V/R;
-let M=15*Qn*(ac-aa)-3.3*vr*qb-1.6*vr*(AC.q-gd);if(st)M-=9*Qn*(aa-as);
+const ac=A0+AC.ev*(AC.ev>0?13:12)*cl(1-(AC.ias-80)*.012,.35,1)*(1+.2*cl(T/250,0,1.4))+(Math.max(T,-40)-100)/300-.3*AC.flap-(1-ph)*3,qb=AC.q*cq+(wow?0:(AC.tr||0)*Math.sin(AC.bank*R)),gd=wow?0:az/V/R;
+let M=15*Qn*(ac-aa)-4.6*vr*qb-1.6*vr*(AC.q-gd);if(st)M-=9*Qn*(aa-as);
 AC.q+=M*cq*h;if(wow){AC.q+=(Nn*4.4-Nm*.55)/1000/R*h;AC.q*=1-h*1.6}
 AC.pitch=cl(AC.pitch+AC.q*h,-60,60);if(wow&&AC.pitch>13){AC.pitch=13;AC.q=Math.min(0,AC.q)}
 // roll: aileron against roll damping, dihedral, torque; the wheels hold the wings level once they carry weight
-const pt=x*46*cl(tas/80,.1,1.6)*(st?.45:1)+AC.beta*(st?5:1.5)+(AC.tr||0)*.08+nz[0]*(st?9:2.2)-pw*3;AC.p+=((wow?pt*(1-ld):pt)-AC.p)*Math.min(1,h*4.5*Math.max(.5,vr));
+const pt=x*46*cl(tas/80,.1,1.2)*(st?.45:1)+AC.beta*(st?5:2.2)+(AC.tr||0)*.08+nz[0]*(st?9:2.2)-pw*3;AC.p+=((wow?pt*(1-ld):pt)-AC.p)*Math.min(1,h*4.5*Math.max(.5,vr));
 if(wow)AC.p+=(-AC.bank*30-AC.p*8)*Math.max(.25,ld)*h;AC.bank=cl(AC.bank+AC.p*h,-85,85);
 if(wow){if(AC.al==null){const e=D8(AC.trk-AC.hdg)*R;AC.al=AC.gs*Math.cos(e);AC.lt=AC.gs*Math.sin(e)}
 const G1=19.07,xw=w[1]*Math.sin((w[0]-AC.hdg)*R);AC.al+=G1*(T-D)/WT*h;const fr=G1*((rough?.075:.022)*N+AC.brk*.42*Nm)/WT*h;AC.al-=Math.sign(AC.al)*Math.min(Math.abs(AC.al),fr);AC.lt-=Math.sign(AC.lt)*Math.min(Math.abs(AC.lt),G1*(rough?.4:.6)*N/WT*h);
 // castering nosewheel: steer with rudder, helped by the brakes when slow
 const v=Math.abs(AC.al),sr=real?AC.rd:cl(AC.rd+x,-1,1);let r=sr*Math.min(26*cl(v/4,0,1),1091*.27/Math.max(v,6));if(SET.rud!='full')r+=-Math.max(0,T)/330*(1.7+.16*Math.max(0,AC.pitch-2))*cl(v/12,0,1);if(real)r+=.05*xw*cl(v/30,0,1);const dp=r*h;AC.hdg=N3(AC.hdg+dp);AC.lt-=AC.al*dp*R;AC.tr=r;
 const t2=Math.max(0,AC.al+w[1]*Math.cos((w[0]-AC.hdg)*R));AC.di=(t2*s-AC.ias)/h;AC.ias=t2*s;AC.beta=v>25?cl(-Math.atan2(AC.lt+xw,Math.max(10,t2))/R,-14,14):0}
-else{AC.al=null;const bt=AC.rd*13*cl(AC.ias/70,.4,1)+PF-(real?x*3.2*cl(80/Math.max(30,AC.ias),.5,1.4):0),wy=2.7*cl(tas/85,.4,2);AC.bd=(AC.bd||0)+(wy*wy*(bt-AC.beta)-.62*wy*(AC.bd||0))*h;const db=AC.bd*h;AC.beta=cl(AC.beta+db,-25,25);AC.tr=1091*cl(L/WT,.2,3)*Math.sin(AC.bank*R)/Math.max(45,tas)+AC.beta*.15;AC.hdg=N3(AC.hdg+db+AC.tr*h);const di=19.07*((T-D)/WT-Math.sin(AC.gam*R));AC.di+=(di-AC.di)*Math.min(1,h*8);AC.ias=cl(AC.ias+di*h+nz[2]*h*.6,20,220);AC.air+=h}
+else{AC.al=null;const bt=AC.rd*13*cl(AC.ias/70,.4,1)+PF-(real?x*2*cl(80/Math.max(30,AC.ias),.5,1.4):0),wy=2.7*cl(tas/85,.4,2);AC.bd=(AC.bd||0)+(wy*wy*(bt-AC.beta)-.62*wy*(AC.bd||0))*h;const db=AC.bd*h;AC.beta=cl(AC.beta+db,-25,25);AC.tr=1091*cl(L/WT,.2,3)*Math.sin(AC.bank*R)/Math.max(45,tas)+AC.beta*.15;AC.hdg=N3(AC.hdg+db+AC.tr*h);const di=19.07*((T-D)/WT-Math.sin(AC.gam*R));AC.di+=(di-AC.di)*Math.min(1,h*8);AC.ias=cl(AC.ias+di*h+nz[2]*h*.6,20,220);AC.air+=h}
 if(wow){if(!AC.gnd)touch();AC.air=0}AC.gnd=wow;AC.alt+=AC.vz*h};
 // what happens on the first contact
 const touch=()=>{const v=Math.round(-AC.vz*60),off=field()==null,rw=onRwy();if(AC.up){const hard=v>900||Math.abs(AC.bank)>35,cr=Math.round(D8(AC.trk-AC.hdg));AC.td={vs:-v};AC.up=false;AC.landed=true;AC.bn=0;if(hard||off&&!rw){AC.vz=0;AC.q=0;AC.gs*=.25;say(hard?`That would have been a crash: ${v} feet per minute at touchdown.`:'That would have been a crash: you hit terrain.')}else{const c=Math.abs(cr)>3?` ${Math.abs(cr)}° of crab left in: use ${cr>0?'right':'left'} rudder to line up the nose.`:'';say((rw?`Touchdown at ${Math.max(0,v)} feet per minute.`:`Down off the runway at ${Math.max(0,v)} feet per minute.`)+(AC.pitch<1.4?' Nosewheel first: hold the nose up longer.':'')+c)}}else if(AC.landed&&AC.air>.35&&!AC.bn){AC.bn=1;say('Bounced. Hold the landing attitude and add a little power.')}};
