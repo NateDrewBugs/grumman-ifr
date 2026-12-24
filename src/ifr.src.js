@@ -7,18 +7,18 @@ let WT=1600;const SW=101,sig=()=>Math.pow(1-6.876e-6*Math.max(0,AC.alt),4.256),m
 const qp=()=>.5*.0023769*(AC.ias*1.6878)**2,CLm=()=>1.42*(SET.vs1?(57/SET.vs1)**2:1)*(1+.16*AC.flap);
 const alf=(n=1)=>cl(WT*n/(qp()*SW)/.085-2-AC.flap*3,-4,17),drag=(n=1)=>{const c=Math.min(CLm(),WT*n/(qp()*SW));return qp()*SW*(.0377+.03*AC.flap+.068*c*c)},bhp=t=>AC.eng===false?0:SET.hp*t*(1.132*sig()-.132),
 // propulsive efficiency set so 115 hp gives the handbook's 126 kt top speed and 700 ft/min climb
-thrust=t=>{const v=Math.max(45,AC.ias/Math.sqrt(sig())*1.6878),e=cl(.632+(v*2700/rpm()-142)*.0024,.45,.82);return AC.eng===false?-14:Math.min(385,Math.max(bhp(t),1.5)*e*550/v)};
+thrust=t=>{const v=Math.max(45,AC.ias/Math.sqrt(sig())*1.6878),e=cl(.632+(v*2700/rpm()-142)*.0024,.45,.82);const dr=-.0125*qp()*SW,p=bhp(t);return AC.eng===false?dr:Math.min(385,p*e*550/v)+dr*cl(1-p/22,0,1)};
 const lvl=()=>{let a=0,b=1;for(let i=0;i<20;i++){const m=(a+b)/2;thrust(m)>drag()?b=m:a=m}return a};
 const rpm=()=>{const P=bhp(AC.thr)/sig()*115/SET.hp,v=AC.ias/Math.sqrt(sig());return Math.round((1310*cl(.52+P/60,0,1)+7.3*P+4.6*v)*(AC.eng===false?.72:1)/10)*10};
 const ind=()=>AC.alt+(AC.baro-AC.qnh)*1000,field=()=>{const a=AC.apt;return a&&dist(AC,a)<4?a.el:null};
 const ground=()=>{const G=hgt(AC.la,AC.lo);if(G!=null)return G;const f=field();if(f!=null)return f;const n=near('A',1)[0];if(n&&dist(AC,n)<3)return n.el;return Math.max(0,elev(AC.la,AC.lo)-250)};
 const agl=()=>AC.alt-(AC.apt?.el||0),inCloud=()=>agl()>AC.cig;
 let nz=[0,0,0];
-const GE=ag=>1-.72*Math.exp(-4.2*(Math.max(0,ag)+2.7)/24.5); // induced drag left near the ground, fitted to the FAA handbook figures for a 24.5 ft span
+const GE=ag=>{const h=((Math.max(0,ag)+2.9)*16/24.5)**2;return h/(1+h)}; // induced drag left near the ground: McCormick's formula, 24.5 ft span, low wing
 const core=(h,x,y,g,rough)=>{const s=Math.sqrt(sig()),tas=AC.ias/s,V=Math.max(12,tas*1.6878),Q1=qp()*SW,ag=AC.alt-g,ph=GE(ag),sm=stk(),real=SET.rud=='real',w=AC.wind;
 AC.gam=Math.asin(cl(AC.vz/V,-.95,.95))/R;
 // lift and drag
-let CL=.085*(1+.3*(1-ph))*(AC.pitch-(AC.gnd&&tas<12?0:AC.gam)+2+3*AC.flap);const mx=CLm(),st=CL>mx;if(st)CL=mx-Math.min(.38,(CL-mx)*.55);CL=Math.max(CL,-.8);const L=Q1*CL,cb=Math.cos(AC.bank*R),D=Q1*(.0377+.03*AC.flap+.068*ph*CL*CL+.00022*AC.beta**2),T=thrust(AC.thr),pw=SET.rud=='full'?0:Math.max(0,T)/Math.max(Q1,700),
+let CL=.085*(1.325/(1+.325*ph))*(AC.pitch-(AC.gnd&&tas<12?0:AC.gam)+2+3*AC.flap);const mx=CLm(),st=CL>mx;if(st)CL=mx-Math.min(.38,(CL-mx)*.55);CL=Math.max(CL,-.8);const L=Q1*CL,cb=Math.cos(AC.bank*R),D=Q1*(.0377+.03*AC.flap+.068*ph*CL*CL+.16*Math.max(0,CL-1.05)**2+.00022*AC.beta**2),T=thrust(AC.thr),pw=SET.rud=='full'?0:Math.max(0,T)/Math.max(Q1,700),
 // P-factor and slipstream: nose left, worse with power, low speed and nose-up angle. Rigged to cancel in cruise.
 PF=SET.rud=='full'?0:.8-pw*(14+2*cl(AC.pitch-AC.gam,0,16));
 // landing gear: two mains just behind the balance point, nosewheel ahead
