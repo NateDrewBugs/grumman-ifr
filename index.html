@@ -212,6 +212,8 @@ html:has(#ifr.gm:not([hidden])){overflow:hidden}
 @media(orientation:portrait){#ifr.out:not(.gm):not(.menu) #vpd:not([hidden]){right:auto;left:50%;transform:translateX(-50%);top:calc(58px + env(safe-area-inset-top,0px));grid-template-columns:repeat(3,108px)}#ifr.out .bc .row .b{padding-inline:4px;font-size:13px}#ifr.out.rpl:not(.gm) #vpd:not([hidden]){bottom:calc(128px + var(--sb,0px))}#ifr.out:not(.gm) #grl:not([hidden]){top:calc(112px + env(safe-area-inset-top,0px))}}
 @media(orientation:landscape){#ifr.out:not(.gm) #grl:not([hidden]){top:60px}}
 @media(orientation:portrait){#ifr.out .bc .row{grid-template-columns:repeat(6,minmax(0,1fr))!important}#ifr.out .bc .row .b{font-size:12.5px;padding-inline:2px}}
+#vpd p{grid-column:1/-1;margin:3px 0 1px;text-align:center;color:#c9ced3;font:500 13px/1.2 Barlow,system-ui,sans-serif}
+#ifr.out #gfg{touch-action:none}
 </style>
 </head><body>
 <header id="hd" class="row"><h1>430 trainer</h1><nav class="row" aria-label="Mode"><a class="b" id="m1" href="#lessons">430 lessons</a><a class="b" id="m2" href="#grumman">Grumman IFR</a></nav><span class="mute">Training only. Not for navigation.</span></header>
@@ -234,9 +236,9 @@ html:has(#ifr.gm:not([hidden])){overflow:hidden}
 <section class="card mute" id="abt"><h2 style="color:var(--ink)">Using the knobs</h2><p>Drag around the outer ring for the large knob and the centre for the small knob, or use the plus and minus buttons. Tap the centre to push. Hold CLR for the default NAV page, and hold COM ⇄ for 121.5.</p><p style="margin-top:8px">Airports, runways, frequencies and navaids come from OurAirports open data and can be wrong or out of date. Approach fixes and localizer frequencies are made up for practice. Terrain is NASA SRTM30, about half a mile per cell with peaks estimated, so it can miss summits and shows no towers or other obstacles. Coasts, water, roads, borders and cities are from Natural Earth. Traffic, arrivals, departures, intersections, user waypoints and airspace pages are not included. Unofficial, and not connected with Garmin. Always train with the approved manual for your aircraft.</p></section>
 </main>
 <main id="ifr" hidden></main>
-<script src="sim.js?v=2612252102"></script>
+<script src="sim.js?v=2612252115"></script>
 <script>
-{const f=()=>{const g=location.hash=='#grumman',a=document.getElementById('les430'),b=document.getElementById('ifr');a.hidden=g;b.hidden=!g;window.IFRMODE=g;document.getElementById('m1').setAttribute('aria-current',!g);document.getElementById('m2').setAttribute('aria-current',g);if(g&&!window.ifrOn){window.ifrOn=1;const s=document.createElement('script');s.src='ifr.js?v=2612252102';s.onerror=()=>{b.textContent='The Grumman trainer did not load. Check your connection and reload.'};document.body.append(s)}};
+{const f=()=>{const g=location.hash=='#grumman',a=document.getElementById('les430'),b=document.getElementById('ifr');a.hidden=g;b.hidden=!g;window.IFRMODE=g;document.getElementById('m1').setAttribute('aria-current',!g);document.getElementById('m2').setAttribute('aria-current',g);if(g&&!window.ifrOn){window.ifrOn=1;const s=document.createElement('script');s.src='ifr.js?v=2612252115';s.onerror=()=>{b.textContent='The Grumman trainer did not load. Check your connection and reload.'};document.body.append(s)}};
 for(const[i,h]of[['m1','lessons'],['m2','grumman']])document.getElementById(i).onclick=e=>{e.preventDefault();location.hash=h;f();scrollTo(0,0)};addEventListener('hashchange',f);f()}
 </script>
 
