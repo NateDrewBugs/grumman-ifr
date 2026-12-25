@@ -20,7 +20,7 @@ AC.gam=Math.asin(cl(AC.vz/V,-.95,.95))/R;
 const cb=Math.cos(AC.bank*R),cq=Math.max(.4,cb),aL=.085*1.325/(1+.325*ph),aa=(AC.pitch-(AC.gnd&&tas<12?0:AC.gam))/cq+2+3*AC.flap+(AC.gnd?0:nz[1]),mx=CLm()*1.01,as=mx/aL+1.6,st=aa>as;
 let CL=aL*aa;if(CL>.92*mx)CL=.92*mx+.08*mx*(1-Math.exp(-(CL-.92*mx)/(.08*mx)));if(st)CL-=Math.min(.5,(aa-as)*.07);CL=Math.max(CL,-.8);const L=Q1*CL,D=Q1*((st?Math.min(.12,(aa-as)*.012):0)+.0377+.052*AC.flap+.068*ph*CL*CL+.16*Math.max(0,CL-1.05)**2+.00022*AC.beta**2),T=thrust(AC.thr),pw=SET.rud=='full'?0:Math.max(0,T)/Math.max(Q1,700),
 // P-factor and slipstream: nose left, worse with power, low speed and nose-up angle. Rigged to cancel in cruise.
-PF=SET.rud=='full'?0:.8-pw*(14+2*cl(AC.pitch-AC.gam,0,16));
+PF=SET.rud=='full'?0:.8-pw*(12+.6*cl(AC.pitch-AC.gam,0,16));
 // landing gear: two mains just behind the balance point, nosewheel ahead
 const xn=-(ag+4.9*Math.sin((AC.pitch-1.2)*R)),vn=AC.vz+AC.q*R*4.9,Nm=ag<0?cl(-10700*ag-(AC.vz<0?400:130)*AC.vz,0,9000):0,Nn=xn>0?cl(5200*xn-(vn<0?210:70)*vn,0,4200):0,N=Nm+Nn,wow=N>0,ld=cl(N/WT,0,1);
 const az=32.174*((L*cb+N)/WT-Math.cos(AC.gam*R));AC.vz+=az*h;AC.stall=st&&!wow&&AC.ias>30;{const m=AC.hm=aa-mx/aL;AC.hw=AC.ias>40&&m>(AC.hw?-3.7:-3.1)}
@@ -31,7 +31,7 @@ let M=27*Qn*(ac-aa)-6.4*vr*qb-2*vr*(AC.q-gd);if(st)M-=16*Qn*(aa-as);
 AC.q+=M*cq*h;if(wow){AC.q+=(Nn*4.4-Nm*.55)/1000/R*h;AC.q*=1-h*1.6}
 AC.pitch=cl(AC.pitch+AC.q*h,-60,60);if(wow&&AC.pitch>13){AC.pitch=13;AC.q=Math.min(0,AC.q)}
 // roll: aileron against roll damping, dihedral, torque; the wheels hold the wings level once they carry weight
-const pt=x*46*cl(tas/80,.1,1.2)*(st?.45:1)+AC.beta*(st?5:2.2)+(AC.tr||0)*.08+nz[0]*(st?9:2.2)-pw*3;AC.p+=((wow?pt*(1-ld):pt)-AC.p)*Math.min(1,h*10*Math.max(.5,vr));
+const pt=x*46*cl(tas/80,.1,1.2)*(st?.45:1)+AC.beta*(st?4:1.4*cl(tas/80,.3,1.4))+(AC.tr||0)*.08+nz[0]*(st?9:2.2)-pw*2.5;AC.p+=((wow?pt*(1-ld):pt)-AC.p)*Math.min(1,h*10*Math.max(.5,vr));
 if(wow)AC.p+=(-AC.bank*30-AC.p*8)*Math.max(.25,ld)*h;AC.bank=cl(AC.bank+AC.p*h,-85,85);
 if(wow){if(AC.al==null){const e=D8(AC.trk-AC.hdg)*R;AC.al=AC.gs*Math.cos(e);AC.lt=AC.gs*Math.sin(e)}
 const G1=19.07,xw=w[1]*Math.sin((w[0]-AC.hdg)*R);AC.al+=G1*(T-D)/WT*h;const fr=G1*((rough?.075:.022)*N+AC.brk*.42*Nm)/WT*h;AC.al-=Math.sign(AC.al)*Math.min(Math.abs(AC.al),fr);AC.lt-=Math.sign(AC.lt)*Math.min(Math.abs(AC.lt),G1*(rough?.4:.6)*N/WT*h);
