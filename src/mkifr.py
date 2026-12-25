@@ -1,5 +1,5 @@
 import re
-L=open('sim.js').read();s=open('ifr.src.js').read()
+L=open('sim.js').read();s=open('ifr.src.js').read().replace('/*PLANE*/',open('plane.src.js').read())
 core=L[L.index('const $=i=>'):L.index('// flight\n')]
 def r(a,b):
     global core
