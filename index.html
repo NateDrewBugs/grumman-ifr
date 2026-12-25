@@ -188,6 +188,15 @@ html:has(#ifr.gm:not([hidden])){overflow:hidden}
 #ifr.out.nite:not(.menu) #g5:not([data-big=ga]):not([data-big=gh]) canvas,#ifr.out.nite:not(.menu) .m4 canvas{opacity:.78}#ifr.out.nite:not(.menu) #stk,#ifr.out.nite:not(.menu) #thr,#ifr.out.nite:not(.menu) #trm{opacity:.7}
 
 #ifr.out #glt:not([hidden]){width:auto;padding:0 9px;font-size:13px;left:calc(max(10px,env(safe-area-inset-left,0px)) + 124px)}#ifr.out.ext #glt:not([hidden]){left:calc(max(10px,env(safe-area-inset-left,0px)) + 78px)}#ifr.out #glt[hidden],#ifr.menu #glt,#ifr.out.gm #glt{display:none!important}@media(orientation:landscape){#ifr.out #glt{top:86px}}
+
+#snap,#grl,#rpb{display:none}#ifr.out.ext:not(.gm):not(.menu) #snap{display:flex;gap:6px;position:absolute;z-index:4;left:calc(max(10px,env(safe-area-inset-left,0px)) + 74px);right:max(10px,env(safe-area-inset-right,0px));top:86px;overflow-x:auto;overscroll-behavior-x:contain;touch-action:pan-x;scrollbar-width:none;-webkit-overflow-scrolling:touch}#snap::-webkit-scrollbar{display:none}#ifr.out.ext #glt:not([hidden])~#snap{left:calc(max(10px,env(safe-area-inset-left,0px)) + 132px)!important}
+#snap .b{flex:none;min-height:44px;padding:0 10px;font-size:13px;background:#17181a90;color:#fff;border-color:#ffffff30}#snap .b[aria-pressed=true]{background:#ff7fcd;color:#1b1b1d}
+#ifr.out:not(.gm) #grl:not([hidden]){display:block;position:absolute;z-index:5;left:50%;transform:translateX(-50%);top:138px;padding:0 16px;min-height:44px;background:#ff7fcd;color:#1b1b1d}
+#ifr.out.rpl:not(.gm) #rpb:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;position:fixed;z-index:24;left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));bottom:calc(10px + var(--sb,0px));padding:8px 10px;border-radius:12px;background:#17181ad9;color:#fff;font:600 14px Barlow,system-ui,sans-serif}
+#rpb .b{min-height:44px;min-width:48px;padding:0 10px;color:#fff;background:#2c2f33;border-color:#ffffff30}#rpb #rpp{background:#ff7fcd;color:#1b1b1d}#rpb #rps{flex:1 1 180px;min-width:120px;height:44px;margin:0;accent-color:#ff7fcd;transform:none;position:static;width:auto}#rpt{min-width:44px;text-align:right;font-variant-numeric:tabular-nums}
+#ifr.rpl #stk,#ifr.rpl #thr,#ifr.rpl #trm,#ifr.rpl #rud,#ifr.rpl #brk,#ifr.rpl .bc,#ifr.rpl #gtxt,#ifr.rpl #gry,#ifr.rpl .gz{visibility:hidden!important;pointer-events:none}
+#ifr.out.rpl.ext #xhud{bottom:calc(80px + var(--sb,0px))}
+@media(orientation:portrait){#ifr.out.ext:not(.gm):not(.menu) #snap{top:calc(112px + env(safe-area-inset-top,0px))}#ifr.out:not(.gm) #grl:not([hidden]){top:calc(166px + env(safe-area-inset-top,0px))}#rpb #rps{flex-basis:200px}#ifr.out.rpl.ext #xhud{bottom:calc(134px + var(--sb,0px))}}
 </style>
 </head><body>
 <header id="hd" class="row"><h1>430 trainer</h1><nav class="row" aria-label="Mode"><a class="b" id="m1" href="#lessons">430 lessons</a><a class="b" id="m2" href="#grumman">Grumman IFR</a></nav><span class="mute">Training only. Not for navigation.</span></header>
@@ -210,9 +219,9 @@ html:has(#ifr.gm:not([hidden])){overflow:hidden}
 <section class="card mute" id="abt"><h2 style="color:var(--ink)">Using the knobs</h2><p>Drag around the outer ring for the large knob and the centre for the small knob, or use the plus and minus buttons. Tap the centre to push. Hold CLR for the default NAV page, and hold COM ⇄ for 121.5.</p><p style="margin-top:8px">Airports, runways, frequencies and navaids come from OurAirports open data and can be wrong or out of date. Approach fixes and localizer frequencies are made up for practice. Terrain is NASA SRTM30, about half a mile per cell with peaks estimated, so it can miss summits and shows no towers or other obstacles. Coasts, water, roads, borders and cities are from Natural Earth. Traffic, arrivals, departures, intersections, user waypoints and airspace pages are not included. Unofficial, and not connected with Garmin. Always train with the approved manual for your aircraft.</p></section>
 </main>
 <main id="ifr" hidden></main>
-<script src="sim.js?v=2612251242"></script>
+<script src="sim.js?v=2612252038"></script>
 <script>
-{const f=()=>{const g=location.hash=='#grumman',a=document.getElementById('les430'),b=document.getElementById('ifr');a.hidden=g;b.hidden=!g;window.IFRMODE=g;document.getElementById('m1').setAttribute('aria-current',!g);document.getElementById('m2').setAttribute('aria-current',g);if(g&&!window.ifrOn){window.ifrOn=1;const s=document.createElement('script');s.src='ifr.js?v=2612251242';s.onerror=()=>{b.textContent='The Grumman trainer did not load. Check your connection and reload.'};document.body.append(s)}};
+{const f=()=>{const g=location.hash=='#grumman',a=document.getElementById('les430'),b=document.getElementById('ifr');a.hidden=g;b.hidden=!g;window.IFRMODE=g;document.getElementById('m1').setAttribute('aria-current',!g);document.getElementById('m2').setAttribute('aria-current',g);if(g&&!window.ifrOn){window.ifrOn=1;const s=document.createElement('script');s.src='ifr.js?v=2612252038';s.onerror=()=>{b.textContent='The Grumman trainer did not load. Check your connection and reload.'};document.body.append(s)}};
 for(const[i,h]of[['m1','lessons'],['m2','grumman']])document.getElementById(i).onclick=e=>{e.preventDefault();location.hash=h;f();scrollTo(0,0)};addEventListener('hashchange',f);f()}
 </script>
 
