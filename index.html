@@ -184,6 +184,10 @@ html:has(#ifr.gm:not([hidden])){overflow:hidden}
 #kb button{border:0;border-radius:8px;min-height:36px;padding:0 8px;background:#2f3338;color:#eef1f3;font:600 14px/1 Barlow,system-ui,sans-serif;touch-action:manipulation;cursor:pointer}#kb .kt,#kb .kr,#kb .kf{display:flex;align-items:center;justify-content:space-between;gap:6px}#kb .kf button{flex:1}#kb .kc{display:grid;grid-template-columns:1fr 1fr;gap:4px}#kb .kc:empty{display:none}#kb .kc button{min-height:30px}#kb button[aria-pressed=true]{background:#3fe0f0;color:#0b1a1d}#kbm,#kbp{width:44px;height:52px;font-size:24px!important}#kbv{text-align:center;color:#3fe0f0}
 #kbk{position:relative;width:76px;height:76px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#5b6067,#1a1c1f);box-shadow:0 2px 6px #000;touch-action:none;cursor:grab}
 @media(orientation:portrait){#ifr.out:not(.menu):not(.gm) #kb:not([hidden]){left:50%;transform:translateX(-50%);width:min(92vw,360px);top:calc(120px + env(safe-area-inset-top,0px))}#ifr.out:not(.menu):not(.gm) #kb.g:not([hidden]){top:calc(62px + env(safe-area-inset-top,0px) + 69vw)}#kb .kc{grid-template-columns:repeat(4,1fr)!important}#ifr.out:not(.menu):not(.gm) #cgb:not([hidden]){top:calc(120px + env(safe-area-inset-top,0px))}}
+
+#ifr.out.nite:not(.menu) #g5:not([data-big=ga]):not([data-big=gh]) canvas,#ifr.out.nite:not(.menu) .m4 canvas{opacity:.78}#ifr.out.nite:not(.menu) #stk,#ifr.out.nite:not(.menu) #thr,#ifr.out.nite:not(.menu) #trm{opacity:.7}
+
+#ifr.out #glt:not([hidden]){width:auto;padding:0 9px;font-size:13px;left:calc(max(10px,env(safe-area-inset-left,0px)) + 124px)}#ifr.out.ext #glt:not([hidden]){left:calc(max(10px,env(safe-area-inset-left,0px)) + 78px)}#ifr.out #glt[hidden],#ifr.menu #glt,#ifr.out.gm #glt{display:none!important}@media(orientation:landscape){#ifr.out #glt{top:86px}}
 </style>
 </head><body>
 <header id="hd" class="row"><h1>430 trainer</h1><nav class="row" aria-label="Mode"><a class="b" id="m1" href="#lessons">430 lessons</a><a class="b" id="m2" href="#grumman">Grumman IFR</a></nav><span class="mute">Training only. Not for navigation.</span></header>
@@ -206,9 +210,9 @@ html:has(#ifr.gm:not([hidden])){overflow:hidden}
 <section class="card mute" id="abt"><h2 style="color:var(--ink)">Using the knobs</h2><p>Drag around the outer ring for the large knob and the centre for the small knob, or use the plus and minus buttons. Tap the centre to push. Hold CLR for the default NAV page, and hold COM ⇄ for 121.5.</p><p style="margin-top:8px">Airports, runways, frequencies and navaids come from OurAirports open data and can be wrong or out of date. Approach fixes and localizer frequencies are made up for practice. Terrain is NASA SRTM30, about half a mile per cell with peaks estimated, so it can miss summits and shows no towers or other obstacles. Coasts, water, roads, borders and cities are from Natural Earth. Traffic, arrivals, departures, intersections, user waypoints and airspace pages are not included. Unofficial, and not connected with Garmin. Always train with the approved manual for your aircraft.</p></section>
 </main>
 <main id="ifr" hidden></main>
-<script src="sim.js?v=2612251132"></script>
+<script src="sim.js?v=2612251242"></script>
 <script>
-{const f=()=>{const g=location.hash=='#grumman',a=document.getElementById('les430'),b=document.getElementById('ifr');a.hidden=g;b.hidden=!g;window.IFRMODE=g;document.getElementById('m1').setAttribute('aria-current',!g);document.getElementById('m2').setAttribute('aria-current',g);if(g&&!window.ifrOn){window.ifrOn=1;const s=document.createElement('script');s.src='ifr.js?v=2612251132';s.onerror=()=>{b.textContent='The Grumman trainer did not load. Check your connection and reload.'};document.body.append(s)}};
+{const f=()=>{const g=location.hash=='#grumman',a=document.getElementById('les430'),b=document.getElementById('ifr');a.hidden=g;b.hidden=!g;window.IFRMODE=g;document.getElementById('m1').setAttribute('aria-current',!g);document.getElementById('m2').setAttribute('aria-current',g);if(g&&!window.ifrOn){window.ifrOn=1;const s=document.createElement('script');s.src='ifr.js?v=2612251242';s.onerror=()=>{b.textContent='The Grumman trainer did not load. Check your connection and reload.'};document.body.append(s)}};
 for(const[i,h]of[['m1','lessons'],['m2','grumman']])document.getElementById(i).onclick=e=>{e.preventDefault();location.hash=h;f();scrollTo(0,0)};addEventListener('hashchange',f);f()}
 </script>
 
