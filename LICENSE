@@ -1,0 +1,16 @@
+Grumman IFR trainer
+Copyright (c) 2026 NateDrew. All rights reserved.
+
+This repository (the trainer's code, graphics, airplane model, and the engine
+and tire sounds recorded in NateDrew's own airplane) is the property of
+NateDrew, except for the parts listed below.
+
+The source is visible here only so the trainer can be hosted on GitHub Pages.
+No license is granted. You may not copy, modify, redistribute, re-host, or sell
+this trainer or any part of it, in whole or in part, without written permission
+from NateDrew.
+
+Not covered by the above, and still under their own terms: three.js r128 (MIT
+License, three.js authors), airport and navaid data (OurAirports, public
+domain), elevation (NASA SRTM30), map data (Natural Earth, public domain), and
+the aerial imagery credited in README.md.
