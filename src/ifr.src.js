@@ -4,7 +4,7 @@ let SET={home:'KSQL',vs0:53,vs1:57,vfe:100,vno:125,vne:169,vy:78,app:70,hp:125,w
 const keep=()=>{try{localStorage.ifr1=JSON.stringify(SET)}catch{}};
 let WT=1600;const SW=101,sig=()=>Math.pow(1-6.876e-6*Math.max(0,AC.alt),4.256),mg=t=>N3(t-AC.mv),mgs=t=>pad(Math.round(mg(t))%360||360);
 const qp=()=>.5*.0023769*(AC.ias*1.6878)**2,CLm=()=>1.42*(SET.vs1?(57/SET.vs1)**2:1)*(1+.16*AC.flap);
-const alf=(n=1)=>cl(WT*n/(qp()*SW)/.085-2-AC.flap*3,-4,17),drag=(n=1)=>{const c=Math.min(CLm(),WT*n/(qp()*SW));return qp()*SW*(.0377+.042*AC.flap+.068*c*c)},bhp=t=>AC.eng===false?0:SET.hp*(t<.25?cl((t-.06)/.19,0,1)*.25:t)*(1.132*sig()-.132),
+const alf=(n=1)=>cl(WT*n/(qp()*SW)/.085-2-AC.flap*2,-4,17),drag=(n=1)=>{const c=Math.min(CLm(),WT*n/(qp()*SW));return qp()*SW*(.0377+.024*AC.flap+.068*c*c)},bhp=t=>AC.eng===false?0:SET.hp*(t<.25?cl((t-.06)/.19,0,1)*.25:t)*(1.132*sig()-.132),
 // propulsive efficiency set so 115 hp gives the handbook's 126 kt top speed and 700 ft/min climb
 thrust=t=>{const v=Math.max(45,AC.ias/Math.sqrt(sig())*1.6878),e=cl(.632+(v*2700/rpm()-142)*.0024,.45,.82);const dr=-.0125*qp()*SW,p=bhp(t);return AC.eng===false?dr:Math.min(385,p*e*550/v)+dr*cl(1-p/22,0,1)};
 const lvl=()=>{let a=0,b=1;for(let i=0;i<20;i++){const m=(a+b)/2;thrust(m)>drag()?b=m:a=m}return a};
@@ -17,8 +17,8 @@ const GE=ag=>{const h=((Math.max(0,ag)+3.6)*16/24.5)**2;return h/(1+h)}; // indu
 const core=(h,x,y,g,rough)=>{const s=Math.sqrt(sig()),tas=AC.ias/s,V=Math.max(12,tas*1.6878),Q1=qp()*SW,ag=AC.alt-g,ph=GE(ag),real=SET.rud=='real',w=AC.wind;
 AC.gam=Math.asin(cl(AC.vz/V,-.95,.95))/R;
 // lift and drag
-const cb=Math.cos(AC.bank*R),cq=Math.max(.4,cb),aL=.085*1.325/(1+.325*ph),aa=(AC.pitch-(AC.gnd&&tas<12?0:AC.gam))/cq+2+3*AC.flap+(AC.gnd?0:nz[1]),mx=CLm()*1.01,as=mx/aL+1.6,st=aa>as;
-let CL=aL*aa;if(CL>.92*mx)CL=.92*mx+.08*mx*(1-Math.exp(-(CL-.92*mx)/(.08*mx)));if(st)CL-=Math.min(.5,(aa-as)*.07);CL=Math.max(CL,-.8);const L=Q1*CL,D=Q1*((st?Math.min(.12,(aa-as)*.012):0)+.0377+.042*AC.flap+.068*ph*CL*CL+.16*Math.max(0,CL-1.05)**2+.00022*AC.beta**2),T=thrust(AC.thr),pw=SET.rud=='full'?0:Math.max(0,T)/Math.max(Q1,700),
+const cb=Math.cos(AC.bank*R),cq=Math.max(.4,cb),aL=.085*1.325/(1+.325*ph),aa=(AC.pitch-(AC.gnd&&tas<12?0:AC.gam))/cq+2+2*AC.flap+(AC.gnd?0:nz[1]),mx=CLm()*1.01,as=mx/aL+1.6,st=aa>as;
+let CL=aL*aa;if(CL>.92*mx)CL=.92*mx+.08*mx*(1-Math.exp(-(CL-.92*mx)/(.08*mx)));if(st)CL-=Math.min(.5,(aa-as)*.07);CL=Math.max(CL,-.8);const L=Q1*CL,D=Q1*((st?Math.min(.12,(aa-as)*.012):0)+.0377+.024*AC.flap+.068*ph*CL*CL+.16*Math.max(0,CL-1.05)**2+.00022*AC.beta**2),T=thrust(AC.thr),pw=SET.rud=='full'?0:Math.max(0,T)/Math.max(Q1,700),
 // P-factor and slipstream: nose left, worse with power, low speed and nose-up angle. Rigged to cancel in cruise.
 PF=SET.rud=='full'?0:.6-pw*(5+1.1*cl(AC.pitch-AC.gam,0,16));
 // landing gear: two mains just behind the balance point, nosewheel ahead
