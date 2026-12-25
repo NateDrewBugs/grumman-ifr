@@ -21,7 +21,7 @@ const sg=(a,e)=>Math.sign(a)*Math.pow(Math.abs(a),e),suv=p=>[p[2]/20,(p[1]-1)/7]
 // fuselage: station, half width, bottom, top, squareness
 const ring=(z,w,b,m,t,nb=5,nt=3,N=44)=>Array.from({length:N},(_,i)=>{const a=i/N*Math.PI*2,c=-Math.cos(a),n=c<0?nb:nt;return[w*sg(Math.sin(a),2/n),m+(c<0?m-b:t-m)*sg(c,2/n),z]});
 const nose=[[1.04,.92,2.8,3.28,3.8,2.8,2.8],[1.11,1.18,2.58,3.26,3.86,3.2,3.4],[1.3,1.46,2.3,3.2,3.9,3.6,4],[1.6,1.56,2.05,3.1,3.94,3.8,4.2],[2.1,1.66,1.83,3.1,3.98,4,4.4],[3,1.77,1.64,3,4.05,4.6,4.6],[3.7,1.81,1.6,3,4.1,5,4.8],[3.9,1.82,1.66,3,4.09,6,5.5],[4.5,1.83,1.69,3,3.92,6,7],[5.3,1.83,1.69,3,3.73,6,8],[5.8,1.83,1.69,3,3.63,6,8],[7.2,1.82,1.68,3,3.62,6,8],[8.55,1.73,1.68,3,3.62,6,8]];
-add(loft(smooth(nose,3).map(s=>ring(...s)),1,suv,1),M.side);
+const cowl=add(loft(smooth(nose.filter(s=>s[0]<=4.5),3).map(s=>ring(...s)),1,suv,1),M.side);add(loft(smooth(nose.filter(s=>s[0]>=4.5),3).map(s=>ring(...s)),1,suv,1),M.side);
 const aft=[[8.47,1.73,1.68,3.55,5.33,6,2.25],[10,1.52,1.9,3.5,5.1,6,2.25],[12,1.24,2.1,3.45,4.8,5.6,2.25],[14,.95,2.31,3.4,4.48,5,2.3],[16,.65,2.52,3.3,4.18,4.5,2.4],[17.5,.42,2.7,3.28,3.96,4,2.4],[18.5,.27,2.86,3.28,3.88,3,2.4],[19,.15,3,3.28,3.66,2.4,2.2],[19.25,.04,3.12,3.24,3.38,2,2]],AF=smooth(aft,4);
 add(loft(AF.map(s=>ring(...s)),1,suv,1),M.side);
 // half width of the body at a station and height, for the registration
@@ -82,6 +82,10 @@ G.scale.setScalar(.3048);
 // shadow: one flat outline, so it never doubles up on itself
 const o=[[.4,.1],[1.5,1.2],[1.8,3],[1.83,4.75],[2.75,5.2],[11.5,5.2],[12.2,5.6],[12.2,9.3],[2.85,9.39],[1.5,10.5],[.7,15.9],[3.4,16.9],[4.33,16.9],[4.33,19.05],[.3,19.05],[.05,19.25]],sh=new T.Shape();[...o,...o.slice().reverse().map(p=>[-p[0],p[1]])].forEach((p,i)=>i?sh.lineTo(p[0],Z0-p[1]):sh.moveTo(p[0],Z0-p[1]));const SH=new T.Mesh(new T.ShapeGeometry(sh),new T.MeshBasicMaterial({color:0,transparent:true,opacity:.34,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-6,polygonOffsetUnits:-12}));SH.scale.setScalar(.3048);SH.renderOrder=2;
 const turn=(o,a)=>o.quaternion.setFromAxisAngle(o.ax,a*R);let pa=0;
-return{g:G,sh:SH,S,reg,set(A,rp,dt,night){turn(S.alr,-A.sx*18);turn(S.all,A.sx*18);turn(S.flr,A.flap*30);turn(S.fll,A.flap*30);const e=-(A.sy>0?A.sy*24:A.sy*16);turn(S.elr,e);turn(S.ell,e);turn(S.ru,A.rd*24);S.ng.rotation.y=A.gnd?-(A.rd||0)*.45:0;
+// cowl seams and fasteners, seen from the seat
+const seams=new T.Group();G.add(seams);seams.visible=false;{const lm=ph({color:0x59626a,shininess:10}),nr=smooth(nose.filter(s=>s[0]<=4.5),4),on=(s,f)=>{const r=ring(...s,88);let b=r[0];const x=s[1]*f;for(const c of r)if(c[1]>s[3]&&Math.abs(c[0]-x)<Math.abs(b[0]-x)+(b[1]>s[3]?0:9))b=c;return[x,b[1]+.012,b[2]]},pick=z=>nr.reduce((a,b)=>Math.abs(b[0]-z)<Math.abs(a[0]-z)?b:a);
+for(const f of[-.62,.62])tube(nr.filter(s=>s[0]>1.25&&s[0]<3.75).map(s=>on(s,f)),.012,lm,seams);tube(Array.from({length:19},(_,i)=>on(pick(3.7),-.9+i*.1)),.012,lm,seams);for(const f of[-.62,.62])for(const z of[1.6,2.1,2.6,3.1,3.55]){const c=on(pick(z),f*1.05),o=add(new T.SphereGeometry(.028,8,6),lm,seams);o.scale.y=.4;o.position.set(c[0],c[1],c[2]-Z0)}}
+let sit=null;const seat=v=>{if(v===sit)return;sit=v;for(const o of G.children)o.visible=!v||o===cowl||o===PR||o===seams;seams.visible=!!v;M.side.color.setHex(v?0xb9c0c6:0xffffff);M.side.shininess=v?26:70};
+return{g:G,sh:SH,S,reg,seat,set(A,rp,dt,night){turn(S.alr,-A.sx*18);turn(S.all,A.sx*18);turn(S.flr,A.flap*30);turn(S.fll,A.flap*30);const e=-(A.sy>0?A.sy*24:A.sy*16);turn(S.elr,e);turn(S.ell,e);turn(S.ru,A.rd*24);S.ng.rotation.y=A.gnd?-(A.rd||0)*.45:0;
 const stop=rp<120;pa-=dt*Math.min(rp*6*R,38);S.bl.rotation.z=pa;S.bm.opacity=S.wt.opacity=stop?1:rp<900?.55:.28;S.disc.visible=S.tipr.visible=!stop;S.disc.material.opacity=.07+Math.min(.09,rp/28000);
 const t=performance.now();S.lt[3].material.opacity=(t%1100)<130?1:.04;for(let i=0;i<3;i++)S.lt[i].material.opacity=night?.95:.25;S.lt.forEach((h,i)=>h.scale.setScalar(night?2.6:1.3))}}};
