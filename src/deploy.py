@@ -10,6 +10,7 @@ for f in('sim.js','ifr.js','sw.js','engine-audio-2.js','jet-audio-2.js','plane-a
 os.makedirs('site/rend',exist_ok=True)
 for f in('bezel','screw','knob','metal','pad','leather','suburb','scrub','asph','crack','rubber'):shutil.copy(f'rend/{f}.webp','site/rend/')
 shutil.copy('render_art.py','site/src/');shutil.copy('rend/a7.json','site/rend/');shutil.copy('rend/a7.webp','site/rend/')
-for f in('cvn.json','cvn.webp','pit2.webp',*[f'snap-{k}.webp' for k in('fl','l','bl','fr','r','br')]):shutil.copy('rend/'+f,'site/rend/')
-if os.path.exists('site/rend/pit1.webp'):os.remove('site/rend/pit1.webp')
+for f in('cvn.json','cvn.webp','pit3.webp','lv-hook.webp','lv-gear.webp',*[f'snap-{k}.webp' for k in('fl2','l','bl','fr2','r','br','flu','fru','blu','bru')]):shutil.copy('rend/'+f,'site/rend/')
+for f in('pit1','pit2','snap-fl','snap-fr'):
+    if os.path.exists(f'site/rend/{f}.webp'):os.remove(f'site/rend/{f}.webp')
 for f in('ifr.src.js','plane.src.js','mkifr.py','deploy.py'):shutil.copy(f,'site/src/')
