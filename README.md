@@ -12,7 +12,7 @@ Engine and tire sounds were recorded in the owner's AA-1C. Copyright (c) 2026 Na
 
 "A-7E Corsair II (USA)" by 42manako, https://sketchfab.com/3d-models/a-7e-corsair-ii-usa-f6f47b6882a94f4b96d0909400dd138b, CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/). Repacked, resized and its texture recompressed. Files: rend/a7.json, rend/a7.webp. Non-commercial use only.
 
-"F16 fighter jet start up" by ikbenraar, https://freesound.org/s/322178, CC0 1.0. "158th FW Aerial F-16 Footage", U.S. Air National Guard video, https://www.dvidshub.net/video/669814, public domain. Sound only, cut, looped, equalized and re-pitched. File: jet-audio-1.js. The appearance of U.S. Department of War (DoW) visual information does not imply or constitute DoW endorsement. This project is not affiliated with any military.
+"F16 fighter jet start up" by ikbenraar, https://freesound.org/s/322178, CC0 1.0. "158th FW Aerial F-16 Footage", U.S. Air National Guard video, https://www.dvidshub.net/video/669814, public domain. Sound only, cut, looped, equalized and re-pitched. File: jet-audio-2.js. The appearance of U.S. Department of War (DoW) visual information does not imply or constitute DoW endorsement. This project is not affiliated with any military.
 
 
 The aircraft carrier is "Gerald Ford Aircraft Carrier" by Uxman (sketchfab.com/Usman1684), licensed CC BY 4.0. It was resized and deck markings were added.
