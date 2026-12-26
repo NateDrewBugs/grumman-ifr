@@ -14,3 +14,5 @@ Not covered by the above, and still under their own terms: three.js r128 (MIT
 License, three.js authors), airport and navaid data (OurAirports, public
 domain), elevation (NASA SRTM30), map data (Natural Earth, public domain), and
 the aerial imagery credited in README.md.
+
+"A-7E Corsair II (USA)" by 42manako, https://sketchfab.com/3d-models/a-7e-corsair-ii-usa-f6f47b6882a94f4b96d0909400dd138b, CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/). Repacked, resized and its texture recompressed. Files: rend/a7.json, rend/a7.webp. Non-commercial use only.

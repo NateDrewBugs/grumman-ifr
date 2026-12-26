@@ -9,5 +9,5 @@ open('site/index.html','w').write(pre+head+'</head><body>\n'+body+'\n</body></ht
 for f in('sim.js','ifr.js','sw.js','engine-audio-2.js','plane-ao-14.js'):shutil.copy(f,'site/')
 os.makedirs('site/rend',exist_ok=True)
 for f in('bezel','screw','knob','metal','pad','leather','suburb','scrub','asph','crack','rubber'):shutil.copy(f'rend/{f}.webp','site/rend/')
-shutil.copy('render_art.py','site/src/')
+shutil.copy('render_art.py','site/src/');shutil.copy('rend/a7.json','site/rend/');shutil.copy('rend/a7.webp','site/rend/')
 for f in('ifr.src.js','plane.src.js','mkifr.py','deploy.py'):shutil.copy(f,'site/src/')
