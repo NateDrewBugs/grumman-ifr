@@ -11,3 +11,5 @@ Aerial imagery, loaded live around airports: USGS The National Map (US, public d
 Engine and tire sounds were recorded in the owner's AA-1C. Copyright (c) 2026 NateDrew. All rights reserved, see LICENSE.
 
 "A-7E Corsair II (USA)" by 42manako, https://sketchfab.com/3d-models/a-7e-corsair-ii-usa-f6f47b6882a94f4b96d0909400dd138b, CC BY-NC 4.0 (https://creativecommons.org/licenses/by-nc/4.0/). Repacked, resized and its texture recompressed. Files: rend/a7.json, rend/a7.webp. Non-commercial use only.
+
+The aircraft carrier is "Gerald Ford Aircraft Carrier" by Uxman (sketchfab.com/Usman1684), licensed CC BY 4.0. It was resized and deck markings were added.
