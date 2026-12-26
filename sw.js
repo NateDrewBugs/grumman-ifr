@@ -9,7 +9,7 @@ const exact=q.mode!='navigate'&&/\?v=/.test(q.url)&&await c.match(q);if(exact)re
 try{return await Promise.race([net,new Promise((_,x)=>setTimeout(x,4000))])}catch{return await old()||net}};
 const trim=async()=>{const c=await caches.open(PIC),k=await c.keys();for(const q of k.slice(0,Math.max(0,k.length-MAXP)))await c.delete(q)};
 self.addEventListener('fetch',e=>{const q=e.request;if(q.method!='GET')return;const u=new URL(q.url);
-if(u.origin==location.origin){if(/index\.html\?t=/.test(u.href))return;if(!u.pathname.startsWith(new URL(self.registration.scope).pathname))return;e.respondWith(/\/(t\/[^/]+\.(png|json)|rend\/|three-g2\.min\.js|engine-audio-1\.js|icon\.png)/.test(u.pathname)&&!/t\/index\.json/.test(u.pathname)?first(APP,q):fresh(q))}
+if(u.origin==location.origin){if(/index\.html\?t=/.test(u.href))return;if(!u.pathname.startsWith(new URL(self.registration.scope).pathname))return;e.respondWith(/\/(t\/[^/]+\.(png|json)|rend\/|three-g2\.min\.js|engine-audio-1\.js|plane-ao-1\.js|icon\.png)/.test(u.pathname)&&!/t\/index\.json/.test(u.pathname)?first(APP,q):fresh(q))}
 else if(u.hostname=='s3.amazonaws.com'&&u.pathname.startsWith('/elevation-tiles-prod/'))e.respondWith(first(TER,q));
 else if(u.hostname=='basemap.nationalmap.gov'||u.hostname=='tiles.maps.eox.at'){e.respondWith(first(PIC,q));if(++np%200==0)e.waitUntil(trim())}
 else if(/^fonts\.(googleapis|gstatic)\.com$/.test(u.hostname))e.respondWith(first(APP,q))});
