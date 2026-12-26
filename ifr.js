@@ -242,8 +242,8 @@ if(wow){if(!AC.gnd)touch();AC.air=0}AC.gnd=wow;AC.alt+=AC.vz*h};
 const JS=375,jW=()=>22000+AC.jf,jq=v=>.5*.0023769*(v*1.6878)**2*JS,jM=(ias=AC.ias)=>ias/Math.sqrt(sig())/(661.5*Math.sqrt(Math.max(.7519,1-6.876e-6*Math.max(0,AC.alt)))),jA=M=>.068*(1+.25*cl(M,0,.9)**2);
 const jCD=(CL,M,ph=1)=>.0155+.045*AC.fp+.028*AC.gp+.055*AC.sbp+.11*ph*CL*CL+.2*Math.max(0,CL-1.15)**2+(M>.82?.6*(M-.82)**2+9*(M-.82)**3:0);
 const jT=(n,M)=>AC.eng===false?-1.1*jq(AC.ias)/JS:(650+12350*cl((n-.55)/.45,0,1)**1.7)*sig()**.8*(1-.35*M+.28*M*M)-900*M*sig();
-// 151 kt stall at 42,000 lb with full flaps; it lets go near 25 units, or a little under 24 with them up
-const jMx=f=>1.07+.38*Math.min(1,1.4*f);
+// most lift the wing can make, read from the stall speed charts in figure 6-4: flaps up, 25 degrees and full. It lets go near 25 units, or a little under 24 with them up
+const jMx=f=>1.14+.305*Math.max(0,f)**.7;
 const jAl=(v=AC.ias,n=1)=>cl((jW()*n/jq(Math.max(60,v))-.38*AC.fp)/jA(jM(v))-1,-6,15);
 const jLv=(g=0)=>{const M=jM(),D=jq(AC.ias)*jCD(jW()/jq(AC.ias),M)+jW()*Math.sin(g*R);let a=.55,b=1;for(let i=0;i<20;i++){const m=(a+b)/2;jT(m,M)>D?b=m:a=m}AC.n2=a;return(a-.55)/.45};
 // engine speed through the recorded start, read from the pitch of its whine
