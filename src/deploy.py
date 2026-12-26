@@ -6,7 +6,7 @@ head=head.replace('<meta name="claude:viewport-fit-sides" content="cover">\n',''
 body=body.replace('src="sim.js"',f'src="sim.js?v={v}"').replace("s.src='ifr.js'",f"s.src='ifr.js?v={v}'")
 old=open('site/index.html').read();pre=old[:old.index('<title>')]
 open('site/index.html','w').write(pre+head+'</head><body>\n'+body+'\n</body></html>\n')
-for f in('sim.js','ifr.js','sw.js','engine-audio-2.js','plane-ao-5.js'):shutil.copy(f,'site/')
+for f in('sim.js','ifr.js','sw.js','engine-audio-2.js','plane-ao-6.js'):shutil.copy(f,'site/')
 os.makedirs('site/rend',exist_ok=True)
 for f in('bezel','screw','knob','metal','pad','leather','suburb','scrub'):shutil.copy(f'rend/{f}.webp','site/rend/')
 shutil.copy('render_art.py','site/src/')
