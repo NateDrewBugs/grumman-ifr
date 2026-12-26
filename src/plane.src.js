@@ -57,9 +57,9 @@ hoop([[7.79,1.004],[7.765,.998],[7.76,.985],[7.77,.972],[7.8,.968],[7.83,.97]],M
 hoop([[7.8,.975],[7.83,.966],[7.9,.962],[8.2,.961],[8.46,.961],[8.53,.963],[8.56,.985],[8.56,1.0]],M.lin);
 const bw=z=>{let i=0;while(i<nose.length-2&&nose[i+1][0]<z)i++;const a=nose[i],b=nose[i+1],f=cl((z-a[0])/(b[0]-a[0]),0,1);return a[1]+(b[1]-a[1])*f};
 for(const s of[-1,1]){const o=s>0?q=>q:q=>q.slice().reverse();
-add(loft(Array.from({length:26},(_,i)=>{const z=5.962+i*.0735,x=at(z)[1]*1.007;return o([[s*x,sill(z)-.012,z],[s*(x+.006),sill(z)+.01,z],[s*(x+.004),sill(z)+.04,z]])}),0,suv),M.frame);
+add(loft(Array.from({length:26},(_,i)=>{const z=5.962+i*.0735,x=at(z)[1]*1.007;return o([[s*(x-.004),sill(z)-.05,z],[s*(x+.014),sill(z)-.03,z],[s*(x+.016),sill(z)+.02,z],[s*(x+.004),sill(z)+.045,z]])}),0,suv),M.frame);
 add(loft(Array.from({length:39},(_,i)=>{const z=4.08+i*.1182,w=at(Math.min(z,8.55))[1]*1.004,b=bw(z)+(z<4.6?-.045:.007),y0=sill(z)+.012,y2=Math.min(3.36,y0-.24),cx=w+(b-w)*.72+(z>4.9?.012:0),cy=y0-.055;return o(Array.from({length:7},(_,k)=>{const t=k/6,u=1-t;return[s*(u*u*w+2*u*t*cx+t*t*b),u*u*y0+2*u*t*cy+t*t*y2,z]}))}),0,suv),M.side);
-tube(Array.from({length:14},(_,i)=>{const z=5.95+i*.29,x=z<8.5?bw(z)+.02:hw(z,3.56)+.014;return[s*x,3.56,z]}),.013,M.met)}
+}
 {const R1=can.filter((c,i)=>c[0]<5.75&&i%2==0).map(c=>[c[1]*1.004,sill(c[0]),c[0]]);tube([...R1.slice().reverse().map(c=>[-c[0],c[1],c[2]]),[-.5,4.075,3.8],[0,4.085,3.785],[.5,4.075,3.8],...R1],.02,M.frame)}
 // cabin
 {const cb0=G.children.length;const f=(w,h,d,x,y,z,m,rx=0)=>{const o=add(new T.BoxGeometry(w,h,d),m);o.position.set(x,y,z-Z0);o.rotation.x=rx;return o},rd=ph({color:0xa3182f,shininess:24,specular:0x2a1a1c}),rk=ph({color:0x74101f,shininess:16,specular:0x201214}),dk=ph({color:0x26282b,shininess:14,specular:0x1a1a1a,side:2}),gy=ph({color:0x6d747d,shininess:20});
@@ -78,14 +78,15 @@ for(const s of[-1,1]){const b=add(ex(sh(1.04,.96,1.86),.14,.07),rd);b.position.s
 const cap=ph({color:0x2b2c30,shininess:8}),X=-.8,tb=(P,q,m)=>tube(P,q,m),h=add(new T.SphereGeometry(.27,16,12),M.skin);h.scale.set(.86,1.12,.98);h.position.set(X,4.83,6.98-Z0);const c=add(new T.SphereGeometry(.285,16,8,0,6.3,0,1.45),cap);c.scale.set(.9,1,1.02);c.position.set(X,4.88,7-Z0);f(.3,.03,.22,X,4.93,6.66,cap,.12);for(const s of[-1,1]){const e=add(new T.CylinderGeometry(.115,.115,.08,12),M.dark);e.rotation.z=Math.PI/2;e.position.set(X+s*.26,4.8,7-Z0)}tb([[X-.27,4.86,7],[X-.2,5.1,7.02],[X,5.21,7.03],[X+.2,5.1,7.02],[X+.27,4.86,7]],.025,M.dark);tb([[X,4.62,7.02],[X,4.4,7.08]],.12,M.skin);
 add(loft([[4.46,.2,.15],[4.36,.5,.22],[4.1,.56,.27],[3.6,.48,.28],[3.0,.44,.28],[2.66,.46,.32]].map(([y,w,d])=>Array.from({length:14},(_,i)=>{const a=-i/14*Math.PI*2;return[X+w*sg(Math.cos(a),.8),y,7.12+(4.4-y)*-.02+d*sg(Math.sin(a),.8)]})),1,()=>[0,0],1),M.shirt);
 for(const s of[-1,1]){tb([[X+s*.5,4.26,7.1],[X+s*.62,3.86,6.98],[X+s*.6,3.6,6.76]],.115,M.shirt);tb([[X+s*.6,3.6,6.76],[X+s*.52,3.42,6.45],[X+s*.45,3.32,6.16]],.075,M.skin);tb([[X+s*.22,2.74,7],[X+s*.26,2.86,6.4],[X+s*.24,2.3,5.75]],.16,cap)}
+{let i=0;while(AF[i][0]<11.25)i++;const a=ring(...AF[i],48).map(c=>[c[0]*.985,3.4+(c[1]-3.4)*.985,c[2]]),z=a[0][2];const tn=ph({color:0xb9ad92,shininess:6,side:2});add(loft([a,a.map(c=>[c[0]*.93,3.4+(c[1]-3.4)*.93,z+.03]),a.map(c=>[c[0]*.001,3.4+(c[1]-3.4)*.001,z+.03])],1,()=>[0,0]),tn);f(1.5,.04,.02,0,3.95,z-.0,dk);f(1.2,.5,.05,0,3.62,z-.03,rk)}
 S.hd=G.children.slice(cb0)}
 // wing section, 15% thick with a little camber
 const yt=(x,t)=>5*t*(.2969*Math.sqrt(x)-.126*x-.3516*x*x+.2843*x**3-.1036*x**4),yc=(x,m)=>x<.4?m/.16*(.8*x-x*x):m/.36*(.2+.8*x-x*x);
-const foil=(a,b,t,m,N=14)=>{const o=[];for(let i=0;i<=N;i++){const x=b+(a-b)*(a==0?1-(1-i/N)**2:i/N);o.push([x,yc(x,m)+yt(x,t)])}for(let i=a==0?1:0;i<=N;i++){const x=a+(b-a)*(a==0?(i/N)**2:i/N);o.push([x,yc(x,m)-yt(x,t)])}return o};
+const foil=(a,b,t,m,N=14)=>{const o=[];for(let i=0;i<=N;i++){const x=b+(a-b)*(a==0?1-(1-i/N)**2:i/N);o.push([x,yc(x,m)+yt(x,t)])}for(let i=a==0?1:0;i<=N;i++){const x=a+(b-a)*(a==0?(i/N)**2:i/N);o.push([x,yc(x,m)-yt(x,t),1])}return o};
 // a slab of wing between two span stations; c(s) gives [leading edge z, chord, height]
-const slab=(F,st,c,a,b,t,m,vert)=>loft(st.map(s=>{const[z,ch,y,k=1,a1=a,b1=b]=c(s);return foil(a1,b1,t*k,m).map(([x,h])=>vert?[h*ch,s,z+x*ch]:[s,y+h*ch,z+x*ch])}),1,p=>F(p),1);
+const slab=(F,st,c,a,b,t,m,vert)=>loft(st.map(s=>{const[z,ch,y,k=1,a1=a,b1=b]=c(s);return foil(a1,b1,t*k,m).map(([x,h,u])=>vert?[h*ch,s,z+x*ch,u]:[s,y+h*ch,z+x*ch,u])}),1,p=>F(p),1);
 const hinge=(mk,x,y,z,ax)=>{const g=mk();g.translate(-x,-y,-(z-Z0));const o=new T.Group();o.position.set(x,y,z-Z0);G.add(o);o.ax=ax.normalize();return{o,g}};
-for(const k in M)if(M[k])M[k].name=k;const LE=5.2,CH=4.19,DI=Math.tan(5*R),tip=12.21,WY=x=>2.27+(x-1.7)*DI,wc=s=>{const x=Math.abs(s),r=cl((2.75-x)/.9,0,1),f=cl((2.85-x)/1.25,0,1)**2*1.15,e=cl((x-11.3)/.91,0,1);return[LE-r*.5+e*e*.34,CH+r*.5+f-e*e*.28,WY(x)-e*e*.2,1-.5*e*e]},wuv=p=>{const c=wc(p[0]),f=cl((p[2]-c[0])/c[1],0,1),lo=Math.abs(p[0])<2.95&&f>.03&&p[1]<c[2]+yc(f,.02)*c[1];return[lo?.22:cl((Math.abs(p[0])-1.6)/(tip-1.6),0,1),1-f]};
+for(const k in M)if(M[k])M[k].name=k;const LE=5.2,CH=4.19,DI=Math.tan(5*R),tip=12.21,WY=x=>2.27+(x-1.7)*DI,wc=s=>{const x=Math.abs(s),r=cl((2.75-x)/.9,0,1),f=cl((2.85-x)/1.25,0,1)**2*1.15,e=cl((x-11.3)/.91,0,1);return[LE-r*.5+e*e*.34,CH+r*.5+f-e*e*.28,WY(x)-e*e*.2,1-.5*e*e]},wuv=p=>{const c=wc(p[0]),f=cl((p[2]-c[0])/c[1],0,1),lo=Math.abs(p[0])<2.95&&p[3];return[lo?.22:cl((Math.abs(p[0])-1.6)/(tip-1.6),0,1),1-f]};
 
 // wheel fairing, red over white
 const fair=(par,x,z0,k)=>{const r=smooth([[-1.12,.03,.7,.84],[-.98,.2,.45,1.1],[-.55,.34,.31,1.29],[.05,.38,.28,1.36],[.75,.32,.34,1.27],[1.4,.2,.5,1.08],[1.95,.09,.67,.92],[2.2,.02,.77,.84]],4),m=add(loft(r.map(a=>ring(z0+a[0]*k,a[1]*k,a[2]*k+.02,(a[2]*.55+a[3]*.45)*k,a[3]*k,2.6,2.3,24)),1,p=>[(p[2]-z0)/k/3.32+.337,(p[1]/k-.28)/1.08],1),M.pant,par);m.position.x=x;return m};
@@ -104,6 +105,9 @@ const fl=y=>16+(y-4.2)*.4035,ft=y=>19.1-(y-3.9)*.14,fy=(a,b,n)=>Array.from({leng
 add(slab(suv,fy(3.8,7.06,26),y=>{const e=cl((5.05-y)/1.15,0,1),l=fl(y)-2.5*e**2.3,c=ft(y)-l;return[l,c,0,(ft(y)-fl(y))/c,0,(FZ1-.02-l)/c]},0,.6,.1,0,1),M.side);
 add(slab(suv,fy(7.05,7.56,8),y=>{const e=cl((y-7.05)/.51,0,1),l=fl(7.05)+e*.2+e**4*.25,t=18.66-e*.12-e**4*.75;return[l,t-l,0,1-.55*e**3]},0,1,.1,0,1),M.white);
 {const h=hinge(()=>slab(suv,fy(3.95,7.02,12),y=>{const l=fl(y),c=ft(y)-l;return[l,c,0,1,(FZ1+.03-l)/c,1]},.6,1,.1,0,1),0,3.95,FZ1,new T.Vector3(0,1,0));add(h.g,M.side,h.o);S.ru=h.o}
+{const FL=y=>{const e=cl((5.05-y)/1.15,0,1);return fl(y)-2.5*e**2.3},top0=z=>{let i=0;while(i<AF.length-2&&AF[i+1][0]<z)i++;const f=(z-AF[i][0])/(AF[i+1][0]-AF[i][0]);return AF[i][4]+(AF[i+1][4]-AF[i][4])*f},
+half=(z,y)=>{const l=FL(y),c=ft(y)-l,x=(z-l)/c;return x<=0?0:yt(Math.min(1,x),.1*(ft(y)-fl(y))/c)*c},le=z=>{let a=3.8,b=6.5;for(let i=0;i<26;i++){const m=(a+b)/2;FL(m)<z?a=m:b=m}return a},sy=(z,x)=>{let a=3.3,b=top0(z);for(let i=0;i<24;i++){const m=(a+b)/2;hw(z,m)>x?a=m:b=m}return a};
+for(const s of[-1,1]){const R1=[];for(let i=0;i<=34;i++){const z=14.35+(17.98-14.35)*i/34,t0=top0(z),H=cl((le(z)-t0-.03)*.8,0,.42),of=H>.03?.004:-.03,xa=half(z,t0+H)+of,W=Math.min(hw(z,t0-.25)*.86,xa+H*1.05),yb=sy(z,W)+of,xc=half(z,t0)+.012,yc1=t0-.01+(of<0?of:0);R1.push(Array.from({length:11},(_,k)=>{const u=k/10,v=1-u;return[s*(v*v*xa+2*u*v*xc+u*u*W),v*v*(t0+H+(of<0?of:0))+2*u*v*yc1+u*u*yb,z]}))}add(loft(s>0?R1.map(a=>a.slice().reverse()):R1,0,suv),M.side)}}
 // nose gear casters
 {const n=S.ng=new T.Group();n.position.set(0,0,1.75-Z0);G.add(n);const gr=ph({color:0xd7dadc}),tu=(a,r)=>add(new T.TubeGeometry(new T.CatmullRomCurve3(a.map(v=>new T.Vector3(...v))),20,r,12),gr,n);tu([[0,1.72,1.35],[0,1.5,.72],[0,1.24,.2],[0,.92,-.02],[0,.66,0]],.085);for(const s of[-1,1])tu([[0,.68,0],[s*.2,.62,.12],[s*.22,.5,.72]],.05);const w=add(new T.TorusGeometry(.35,.15,12,26),M.rub,n);w.rotation.y=Math.PI/2;w.position.set(0,.5,.72);fair(n,0,Z0+.68,.92)}
 // propeller, 72 in
