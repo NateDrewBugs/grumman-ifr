@@ -75,6 +75,8 @@ if(wow){if(!AC.gnd)touch();AC.air=0}AC.gnd=wow;AC.alt+=AC.vz*h};
 const JS=375,jW=()=>22000+AC.jf,jq=v=>.5*.0023769*(v*1.6878)**2*JS,jM=(ias=AC.ias)=>ias/Math.sqrt(sig())/(661.5*Math.sqrt(Math.max(.7519,1-6.876e-6*Math.max(0,AC.alt)))),jA=M=>.068*(1+.25*cl(M,0,.9)**2);
 const jCD=(CL,M,ph=1)=>.0155+.045*AC.fp+.028*AC.gp+.055*AC.sbp+.11*ph*CL*CL+.2*Math.max(0,CL-1.15)**2+(M>.82?.6*(M-.82)**2+9*(M-.82)**3:0);
 const jT=(n,M)=>AC.eng===false?-1.1*jq(AC.ias)/JS:(650+12350*cl((n-.55)/.45,0,1)**1.7)*sig()**.8*(1-.35*M+.28*M*M)-900*M*sig();
+// 151 kt stall at 42,000 lb with full flaps; it lets go near 25 units, or a little under 24 with them up
+const jMx=f=>1.07+.38*Math.min(1,1.4*f);
 const jAl=(v=AC.ias,n=1)=>cl((jW()*n/jq(Math.max(60,v))-.38*AC.fp)/jA(jM(v))-1,-6,15);
 const jLv=(g=0)=>{const M=jM(),D=jq(AC.ias)*jCD(jW()/jq(AC.ias),M)+jW()*Math.sin(g*R);let a=.55,b=1;for(let i=0;i<20;i++){const m=(a+b)/2;jT(m,M)>D?b=m:a=m}AC.n2=a;return(a-.55)/.45};
 // engine speed through the recorded start, read from the pitch of its whine
@@ -86,14 +88,14 @@ if(!AC.va||Math.abs(AC.k3-key3())>1e-6){if(AC.gnd){const v=(AC.gs||0)*1.6878;AC.
 const go=(k,t,z)=>{AC[k]+=cl(t-AC[k],-h/z,h/z)};go('gp',AC.gear,6);go('fp',AC.flap,5);go('sbp',AC.sb&&!(AC.gear&&AC.gp>.1)?1:0,1.6);{const n=AC.n2,t=AC.eng===false?Math.min(.35,Math.max(0,AC.ias-40)/800):.55+.45*AC.thr;if(AC.st!=null){AC.st+=h;let q=0;while(q<JC.length-2&&JC[q+1][0]<AC.st)q++;const[a,b]=JC[q],[d,e]=JC[q+1];AC.n2=b+(e-b)*cl((AC.st-a)/(d-a),0,1);if(AC.st>=20){AC.st=null;AC.eng=true;AC.n2=.55;setTimeout(ctl)}}else AC.n2+=cl((t-n)*2.5,-.15,AC.eng===false?.1:.03+.5*Math.max(0,n-.55))*h}
 if(AC.cat)return shCat(h,s,W3);const va=AC.va,V0=Math.hypot(...va),V=Math.max(30,V0),v=V0>.5?nm3(va):f,tas=V0/1.6878,ias=tas*s,Q=jq(ias),ag=AC.alt-g,M=jM(ias),T=jT(AC.n2,M),W=WT=jW(),k=32.174/W,gh=((Math.max(0,ag)+6)*16/38.7)**2,ph=gh/(1+gh);AC.T=T;AC.M=M;
 AC.ffl=AC.eng===false?AC.st>7.5?500:0:600+.82*Math.max(0,T);AC.jf=Math.max(0,AC.jf-AC.ffl*h/3600);if(!AC.jf&&AC.eng!==false){AC.eng=false;AC.ef=true;say('Out of fuel. The engine has flamed out.',20)}
-const al=V0<10?0:Math.atan2(-dt3(va,u),dt3(va,f))/R,be=V0<10?0:-Math.asin(cl(dt3(va,r)/V,-1,1))/R,cA=jA(M)*(1+.12*(1-ph)),aa=al+nz[1]*.35*cl(ias/200,0,1),mx=1.2+.55*AC.fp-.3*cl((M-.72)/.22,0,1),as=(mx-.38*AC.fp)/cA+.8,st=aa>as;
-let CL=cA*(aa+1)+.38*AC.fp;if(CL>.92*mx)CL=.92*mx+.08*mx*(1-Math.exp(-(CL-.92*mx)/(.08*mx)));if(st)CL-=Math.min(.45,(aa-as)*.04);CL=Math.max(CL,-.8);let CD=jCD(CL,M,ph)+(st?Math.min(.4,(aa-as)*.025):0)+.0004*Math.min(900,be*be);
+const al=V0<10?0:Math.atan2(-dt3(va,u),dt3(va,f))/R,be=V0<10?0:-Math.asin(cl(dt3(va,r)/V,-1,1))/R,cA=jA(M)*(1+.12*(1-ph)),aa=al+nz[1]*.35*cl(ias/200,0,1),mb=cl((M-.72)/.22,0,1),mx=jMx(AC.fp)-.25*mb,as=18.6+2.25*AC.fp-4*mb,st=aa>as;
+const C0=cA*(aa+1)+.38*AC.fp;let CL=C0;if(CL>.92*mx)CL=.92*mx+.08*mx*(1-Math.exp(-(CL-.92*mx)/(.08*mx)));if(st)CL-=Math.min(.45,(aa-as)*.04);CL=Math.max(CL,-.8);let CD=jCD(CL,M,ph)+.3*cl(C0-CL,0,.6)+(st?Math.min(.4,(aa-as)*.025):0)+.0004*Math.min(900,be*be);
 {const z=cl((Math.abs(aa)-26)/14,0,1);if(z){const s2=Math.sin(aa*R);CL+=(1.05*Math.sin(2*aa*R)-CL)*z;CD+=(.05+1.6*s2*s2-CD)*z}}
 const L=Q*CL,D=Q*CD,ld=nm3(cr3(r,v)),Y=Q*.014*cl(be,-30,30),a=[0,1,2].map(i=>(L*ld[i]-D*v[i]+T*f[i]+Y*r[i])*k+(i==2?-32.174:0)+v[i]*nz[2]*.8);AC.stall=st&&ias>60;
 // stick asks the tail for an angle of attack around the one that trim holds; full aft reaches about 7 g, or the edge of the stall, wherever the trim is set
 const wn2=Math.min(30,5*(ias/200)**2),A0=cl((W/jq(AC.trim)-.38*AC.fp)/jA(jM(AC.trim))-1,-5,15),gA=W/Math.max(1,Q)/cA,ac=A0+(y>0?y*Math.max(Math.min(15,6.2*gA),Math.min(17,7.2*gA-1-.38*AC.fp/cA)-A0):y*Math.min(11,3.4*gA));let qd=wn2*cl(ac-aa,-24,24)-1.15*Math.sqrt(wn2)*(AC.q-dt3(a,ld)/V/R)-.25*AC.q;if(st)qd-=wn2*.35*Math.min(14,aa-as);
 // past the stall this airplane loses its directional stability and slices away
-const dp=st?cl((aa-as)/4,0,1):0,wy=1.7*cl(tas/250,.02,1.9);let pd=(x*150*cl(tas/330,0,1)*(1-.6*dp)+be*1.1*cl(tas/200,0,1.5)+nz[0]*(1+14*dp)*cl(ias/150,0,1)-AC.p)*6*cl(ias/90,.15,1),yd=wy*wy*(AC.rd*10*(.3+.7*AC.gp)+nz[0]*dp*6-be*(1-.93*dp))-.8*wy*(AC.yr-dt3(a,r)/V/R)-(V0<40?AC.yr*.5:0);
+const dp=st?cl((aa-as)/4,0,1):0,wy=1.7*cl(tas/250,.02,1.9);let pd=(x*150*cl(tas/330,0,1)*(1-.67*cl((M-.86)/.08,0,1))*(1-.6*dp)+be*1.1*cl(tas/200,0,1.5)+nz[0]*(1+14*dp)*cl(ias/150,0,1)-AC.p)*6*cl(ias/90,.15,1),yd=wy*wy*(AC.rd*10*(.3+.7*AC.gp)+nz[0]*dp*6-be*(1-.93*dp))-.8*wy*(AC.yr-dt3(a,r)/V/R)-(V0<40?AC.yr*.5:0);
 // landing gear: two mains just behind the balance point and a steerable nosewheel, each on its own strut
 let wow=0,fx=0,fy=0,nz3=0;{const vx=va[0]+W3[0],vy=va[1]+W3[1],vf=vx*sH+vy*cH,vr=vx*cH-vy*sH,dn=AC.gp>.9,o=dn?0:3.3,sat=(q,w)=>cl(q/w,-1,1),V1=Math.abs(vf),sl=Math.max(1.5,.055*V1),cm=[0,0,0],hit=(X,y1,z0,K,C,w)=>{const d=-(ag+o+z0+X*f[2]+y1*r[2]),vz=va[2]+(AC.q*X-AC.p*y1)*R;if(d<=0)return 0;if(w!=null&&dn)cm[w]=d;return cl(K*d*(1+.7*d*d)+(d>1.75?90000*(d-1.75):0)-C*vz*(vz>0?.62:1),0,150000)},mu=dn?(rough?.09:.02)+.4*AC.brk*(1-.55*cl((V1/1.6878-45)/60,0,1)):.42;
 for(const y1 of[-4.8,4.8]){const N=hit(-1.9,y1,0,8600,1900,y1>0?1:2);if(!N)continue;wow=1;const X1=-mu*N*sat(vf,1),Y1=-.65*N*sat(vr-2.2*AC.yr*R,sl);fx+=X1;fy+=Y1;nz3+=N;qd+=(-N*1.15+X1*3)/75000/R;pd-=N*y1/20000/R;yd-=Y1*2.2/70000/R}
@@ -107,7 +109,7 @@ AC.tr=cl(D8(AC.hdg-h0)/h,-40,40);const V1=Math.hypot(...va),i1=V1/1.6878*s;AC.di
 if(wow){const X=va[0]+W3[0],Y=va[1]+W3[1],q1=AC.hdg*R;AC.al=(X*Math.sin(q1)+Y*Math.cos(q1))/1.6878;AC.lt=(X*Math.cos(q1)-Y*Math.sin(q1))/1.6878;AC.gs=Math.hypot(AC.al,AC.lt)}
 AC.k3=key3();if(wow){if(!AC.gnd){if(AC.gs>70&&vz0<-1.5)AC.smk=.18+Math.min(.35,-vz0/45);const i0=AC.ias;AC.vz=vz0;touch();if(AC.ias==i0)AC.vz=va[2]}AC.air=0}else AC.air+=h;AC.gnd=!!wow};
 // the numbers a pilot needs, worked out for the present weight
-const jV=f=>Math.sqrt(jW()/(.5*.0023769*JS*(1.2+.55*f)))/1.6878,jOn=()=>Math.round(Math.sqrt(jW()/(.5*.0023769*JS*(jA(.2)*10.6+.38)))/1.6878);
+const jV=f=>Math.sqrt(jW()/(.5*.0023769*JS*jMx(f)))/1.6878,jOn=()=>Math.round(Math.sqrt(jW()/(.5*.0023769*JS*(jA(.2)*10.6+.38)))/1.6878);
 const jGear=()=>{if(!AC.j)return;if(AC.gnd&&AC.gear)return say('The gear handle is locked while the wheels are on the ground.',5);if(!AC.gear&&AC.ias>220)return say('Slow below 220 kt before you lower the gear.',5);AC.gear=AC.gear?0:1;ctl()};
 const jSb=()=>{if(AC.gear&&!AC.gnd&&!AC.sb)return say('The speed brake stays in while the gear is down. It would touch the runway.',5);AC.sb=AC.sb?0:1;ctl()};
 const jInit=()=>Object.assign(AC,{n2:.55,T:0,M:0,g:1,aoa:0,au:12,ffl:900,jf:6500,gear:1,gp:1,fp:0,flap:0,sb:0,sbp:0,jr:null,c0:0,c1:0,c2:0,st:null,cat:0,tw:0,wet:0,sS:null,bo:0,tv:0});
