@@ -89,7 +89,7 @@ for(const o of G.children.slice(yk0))o.position.z+=.55;S.hd=G.children.slice(cb0
 const yt=(x,t)=>5*t*(.2969*Math.sqrt(x)-.126*x-.3516*x*x+.2843*x**3-.1036*x**4),yc=(x,m)=>x<.4?m/.16*(.8*x-x*x):m/.36*(.2+.8*x-x*x);
 const foil=(a,b,t,m,N=14)=>{const o=[];for(let i=0;i<=N;i++){const x=b+(a-b)*(a==0?1-(1-i/N)**2:i/N);o.push([x,yc(x,m)+yt(x,t)])}for(let i=a==0?1:0;i<=N;i++){const x=a+(b-a)*(a==0?(i/N)**2:i/N);o.push([x,yc(x,m)-yt(x,t),1])}return o};
 // a slab of wing between two span stations; c(s) gives [leading edge z, chord, height]
-const slab=(F,st,c,a,b,t,m,vert)=>loft(st.map(s=>{const[z,ch,y,k=1,a1=a,b1=b]=c(s);return foil(a1,b1,t*k,m).map(([x,h,u])=>vert?[h*ch,s,z+x*ch,u]:[s,y+h*ch,z+x*ch,u])}),1,p=>F(p),1);
+const slab=(F,st,c,a,b,t,m,vert,cap=1)=>loft(st.map(s=>{const[z,ch,y,k=1,a1=a,b1=b]=c(s);return foil(a1,b1,t*k,m).map(([x,h,u])=>vert?[h*ch,s,z+x*ch,u]:[s,y+h*ch,z+x*ch,u])}),1,p=>F(p),cap);
 const hinge=(mk,x,y,z,ax)=>{const g=mk();g.translate(-x,-y,-(z-Z0));const o=new T.Group();o.position.set(x,y,z-Z0);G.add(o);o.ax=ax.normalize();return{o,g}};
 for(const k in M)if(M[k])M[k].name=k;const LE=5.2,CH=4.19,DI=Math.tan(5*R),tip=12.21,WY=x=>2.27+(x-1.7)*DI,wc=s=>{const x=Math.abs(s),r=cl((2.75-x)/.9,0,1),f=cl((2.85-x)/1.25,0,1)**2*1.15,d=cl((x-12.05)/.16,0,1);return[LE-r*.5,CH+r*.5+f,WY(x)-d*d*.015,1-.06*d*d]},wuv=p=>{const c=wc(p[0]),f=cl((p[2]-c[0])/c[1],0,1),lo=Math.abs(p[0])<2.95&&p[3];return[lo?.22:cl((Math.abs(p[0])-1.6)/(tip-1.6),0,p[3]?.93:1),1-f]};
 
@@ -98,9 +98,9 @@ const fair=(par,x,z0,k)=>{const r=smooth([[-1.12,.03,.7,.84],[-.98,.2,.45,1.1],[
 const LX=11.84,LF=.18;M.rib=ph({color:0xc6c9ca,side:2});M.ribD=ph({color:0x2a2c2e,shininess:8,side:2});
 const rib=(x,a,b)=>{const c=wc(x),F=foil(a,b,.15*c[3],.02),n=F.length/2,v=[],uv=[],ix=[];F.forEach(q=>{v.push(x,c[2]+q[1]*c[1],c[0]+q[0]*c[1]-Z0);uv.push(0,0)});for(let i=0;i<n-1;i++){const a=i,b=2*n-1-i;ix.push(a,b,a+1,a+1,b,b-1)}return geo(v,uv,ix)};
 for(const s of[-1,1]){const q=(a,b,n)=>Array.from({length:n+1},(_,i)=>s*(a+(b-a)*i/n)),fix=(st)=>s>0?st:st.slice().reverse();
-add(slab(wuv,fix(q(1.3,2.86,12)),wc,0,1,.15,.02),M.wing);add(slab(wuv,fix(q(2.86,LX,22)),wc,0,.752,.15,.02),M.wing);add(slab(wuv,fix(q(LX,tip,6)),wc,LF,.752,.15,.02),M.wing);add(slab(wuv,fix(q(10.76,tip,13)),wc,.75,1,.15,.02),M.wing);
+add(slab(wuv,fix(q(1.3,2.86,12)),wc,0,1,.15,.02),M.wing);add(slab(wuv,fix(q(2.86,LX,22)),wc,0,.752,.15,.02,0,0),M.wing);add(slab(wuv,fix(q(LX,tip,6)),wc,LF,.752,.15,.02,0,0),M.wing);add(slab(wuv,fix(q(10.76,tip,13)),wc,.75,1,.15,.02,0,0),M.wing);
 {add(slab(wuv,fix([2.83,2.89].map(x=>s*x)),x=>{const c=wc(x);return[c[0]-.012,c[1]+.02,c[2]]},0,1,.154,.02),M.ring||(M.ring=ph({color:0x2b2d30,shininess:10,side:2,name:'ring'})))}
-for(const[n,a,b]of[['fl',2.92,6.72],['al',6.8,10.68]]){const h=hinge(()=>slab(wuv,fix(q(a,b,6)),wc,.79,1,.15,.02),s*a,WY(a)+.012*CH,LE+.79*CH,new T.Vector3(1,s*DI,0));add(h.g,M.flap||(M.flap=ph({map:M.wing.map,side:2})),h.o);S[n+(s>0?'r':'l')]=h.o;
+for(const[n,a,b]of[['fl',2.92,6.72],['al',6.8,10.68]]){const h=hinge(()=>slab(wuv,fix(q(a,b,6)),wc,.79,1,.15,.02,0,0),s*a,WY(a)+.012*CH,LE+.79*CH,new T.Vector3(1,s*DI,0));add(h.g,M.flap||(M.flap=ph({map:M.wing.map,side:2})),h.o);S[n+(s>0?'r':'l')]=h.o;
 const mv=g=>g.translate(-s*a,-(WY(a)+.012*CH),-(LE+.79*CH-Z0));for(const x of[a,b])add(mv(rib(s*x,.79,1)),M.rib,h.o);
 {const hh=yt(.79,.15)*CH*1.004,P=x=>new T.Vector3(s*x,WY(x)+yc(.79,.02)*CH,LE+.79*CH-Z0),A=P(a),B=P(b),g=new T.CylinderGeometry(hh,hh,A.distanceTo(B),24,1);g.rotateZ(-Math.PI/2+s*DI);g.translate((A.x+B.x)/2,(A.y+B.y)/2,A.z);add(mv(g),M.nz||(M.nz=ph({color:0xe4e6e7,side:2})),h.o)}
 if(n=='al'){const g=new T.BoxGeometry(.62,.014,.1),v=g.attributes.position;for(let i=0;i<v.count;i++)v.setXYZ(i,s*(10.24+v.getX(i)),WY(10.24+v.getX(i))+v.getY(i),LE+CH+.042+v.getZ(i)-Z0);g.computeVertexNormals();add(mv(g),M.rib,h.o)}}
@@ -111,7 +111,7 @@ add(rib(s*10.76,.75,1),M.ribD);
 const pt=(x,q)=>{const c=wc(x);return[s*x,c[2]+q[1]*c[1],c[0]+q[0]*c[1]+D(x,q[0])]},sec=x=>foil(0,LF,.15*wc(x)[3],.02,18),st=Array.from({length:11},(_,i)=>LX+(tip-LX)*i/10);
 const L=st.map(x=>sec(x).map(q=>pt(x,q)));const o=add(loft(s>0?L:L.slice().reverse(),0,()=>[0,0]),lens);o.renderOrder=4;
 const face=(x,m,d=0)=>{const F=sec(x),n=19,v=[],ix=[];for(let i=0;i<n;i++){const a=pt(x,F[i]),b=pt(x,F[F.length-1-i]);v.push(a[0]+s*d,a[1],a[2]-Z0,b[0]+s*d,b[1],b[2]-Z0);if(i<n-1)ix.push(i*2,i*2+1,i*2+2,i*2+2,i*2+1,i*2+3)}return add(geo(v,Array(n*4).fill(0),ix),m)};face(tip,lens,.004).renderOrder=4;face(LX,M.ribD);
-{const v=[],ix=[];st.forEach((x,i)=>{const F=sec(x);for(const q of[F[0],F[F.length-1]]){const a=pt(x,q);v.push(a[0],a[1],a[2]-Z0)}if(i)ix.push(i*2-2,i*2-1,i*2,i*2,i*2-1,i*2+1)});add(geo(v,Array(44).fill(0),ix),M.ribD)}
+{const v=[],ix=[];st.forEach((x,i)=>{const F=sec(x);for(const q of[F[0],F[F.length-1]]){const a=pt(x,q);v.push(a[0],a[1],a[2]-.02-Z0)}if(i)ix.push(i*2-2,i*2-1,i*2,i*2,i*2-1,i*2+1)});add(geo(v,Array(44).fill(0),ix),M.ribD)}
 const c=wc(tip-.12),px=s*(tip-.13),py=c[2]+.05,z0=c[0]-Z0,W=M.rib;const bx=(w,h,d,x,y,z,m)=>{const b=add(new T.BoxGeometry(w,h,d),m);b.position.set(x,y,z);return b};bx(.06,.17,.3,px,py,z0+.5,W);S.spM||(S.spM=new T.MeshBasicMaterial({color:0xf6f3e4}));for(const u of[-.035,.035])bx(.02,.045,.17,px+s*.04,py+u,z0+.52,S.spM);{const b=add(new T.SphereGeometry(.055,12,8),W);b.position.set(px+s*.02,py,z0+.36)}
 const sc=M.scr||(M.scr=ph({color:0xb4b7b9,shininess:110,specular:0xffffff})),dot=a=>{const w=add(new T.SphereGeometry(.013,6,5),sc);w.position.set(a[0],a[1],a[2]-Z0)};for(const f of[.055,.11,.165]){const F=foil(f,.5,.15,.02)[14];dot(pt(LX+.05,F))}for(const x of[LX+.17,tip-.05])dot(pt(x,foil(LF-.012,.5,.15,.02)[14]));for(const u of[.75,.25]){const F=foil(LF-.012,.5,.14,.02),a=pt(tip,F[14]),b=pt(tip,F[15]);dot([a[0]+s*.006,b[1]+(a[1]-b[1])*u,a[2]])}
 // black glare shield along the inboard edge of the cover
