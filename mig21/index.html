@@ -700,7 +700,7 @@ function outlineBox(g,x,y,w,h){g.save();g.strokeStyle='#8fb3b1';g.lineWidth=2;g.
 function disc(name,d,deg=0,dx=0,dy=0,outline=false){ // a picture the size of the dial, turned about its center
   const x=centerX+d.xOffsetFromCenter,im=IMG[name];
   if(!im){if(outline)outlineDial(ctx,x,d.y,d.radius);else fallbackNeedle(x,d.y,d.radius,deg);return}
-  ctx.save();ctx.translate(x,d.y);ctx.rotate(rad(deg));ctx.drawImage(im,-d.radius+dx,-d.radius+dy,2*d.radius,2*d.radius);ctx.restore();
+  ctx.save();ctx.shadowColor='rgba(0,0,0,.55)';ctx.shadowOffsetX=2*cv.width/2840;ctx.shadowOffsetY=5*cv.width/2840;ctx.translate(x,d.y);ctx.rotate(rad(deg));ctx.drawImage(im,-d.radius+dx,-d.radius+dy,2*d.radius,2*d.radius);ctx.restore();
 }
 function fallbackNeedle(x,y,r,deg){ctx.save();ctx.translate(x,y);ctx.rotate(rad(deg));ctx.strokeStyle='#8fb3b1';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,-r*.7);ctx.stroke();ctx.restore()}
 const turnOf=(id,val,scale=byId[id].scale)=>DIAL[id][0]+DIAL[id][1]*mapScaleValue(val,scale);
