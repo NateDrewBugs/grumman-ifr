@@ -24,649 +24,844 @@ h2{font-size:15px;margin:18px 0 6px;color:#9fd0cf}h2:first-child{margin-top:0}
 <script>
 // Approved layout, unchanged. x is measured from the centerline; every scale is [input values, output fractions] from mainpanel_init.lua.
 const LAYOUT_CONFIG={
-  "canvas": {
-   "width": 2840,
-   "height": 1600,
-   "centerX": "canvas.width / 2 (1420)",
-   "eyeLineY": 430
+ "canvas": {
+  "width": 2840,
+  "height": 1600,
+  "centerX": "canvas.width / 2 (1420)",
+  "eyeLineY": 430
+ },
+ "symmetry": "arch, glare shield and sills drawn once for the left half, then mirrored with translate(centerX,0) scale(-1,1)",
+ "instruments": [
+  {
+   "id": "airspeed",
+   "facePng": "mig_face_airspeed.png",
+   "needlePng": "mig_needle_airspeed.png",
+   "xOffsetFromCenter": -481.4,
+   "y": 1090.9,
+   "radius": 67.4,
+   "minVal": 0,
+   "maxVal": 2000,
+   "unit": "km/h",
+   "luaGauge": "IAS_indicator",
+   "arg": 100,
+   "scale": [
+    [
+     0.0,
+     299.99,
+     600.01,
+     900.0,
+     1200.02,
+     1500.01,
+     1999.98
+    ],
+    [
+     0.0,
+     0.15,
+     0.3,
+     0.45,
+     0.6,
+     0.75,
+     1.0
+    ]
+   ],
+   "note": "numerals 0-9 x100 per turn; needle makes two turns"
   },
-  "symmetry": "arch, glare shield and sills drawn once for the left half, then mirrored with translate(centerX,0) scale(-1,1)",
-  "instruments": [
-   {
-    "id": "airspeed",
-    "facePng": "mig_face_airspeed.png",
-    "needlePng": "mig_needle_airspeed.png",
-    "xOffsetFromCenter": -480,
-    "y": 1090,
-    "radius": 76,
-    "minVal": 0,
-    "maxVal": 2000,
-    "unit": "km/h",
-    "luaGauge": "IAS_indicator",
-    "arg": 100,
-    "scale": [
-     [0.0, 299.99, 600.01, 900.0, 1200.02, 1500.01, 1999.98],
-     [0.0, 0.15, 0.3, 0.45, 0.6, 0.75, 1.0]
+  {
+   "id": "altimeter",
+   "facePng": "mig_face_altimeter.png",
+   "needlePng": [
+    "mig_needle_alt_m.png",
+    "mig_needle_alt_km.png"
+   ],
+   "xOffsetFromCenter": -481.4,
+   "y": 1243.0,
+   "radius": 61.9,
+   "minVal": 0,
+   "maxVal": 30000,
+   "unit": "m",
+   "luaGauge": "H_indicator_needle_m",
+   "arg": 104,
+   "scale": [
+    [
+     0.0,
+     200.0,
+     400.0,
+     600.0,
+     800.0,
+     1000.0
     ],
-    "note": "numerals 0-9 x100 per turn; needle makes two turns"
-   },
-   {
-    "id": "altimeter",
-    "facePng": "mig_face_altimeter.png",
-    "needlePng": ["mig_needle_alt_m.png", "mig_needle_alt_km.png"],
-    "xOffsetFromCenter": -481,
-    "y": 1270,
-    "radius": 72,
-    "minVal": 0,
-    "maxVal": 30000,
-    "unit": "m",
-    "luaGauge": "H_indicator_needle_m",
-    "arg": 104,
-    "scale": [
-     [0.0, 200.0, 400.0, 600.0, 800.0, 1000.0],
-     [0.0, 0.193, 0.394, 0.602, 0.807, 1.0]
-    ],
-    "note": "long hand 0-1000 m per turn (arg 104); short hand 0-30 km (arg 112)"
-   },
-   {
-    "id": "radar_altimeter",
-    "facePng": "mig_face_radar_altimeter.png",
-    "needlePng": "mig_needle_radar_altimeter.png",
-    "xOffsetFromCenter": -487,
-    "y": 1449,
-    "radius": 72,
-    "minVal": 0,
-    "maxVal": 600,
-    "unit": "m",
-    "luaGauge": "RADIO_ALTIMETER_indicator",
-    "arg": 103,
-    "scale": [
-     [0.0, 10.0, 20.0, 30.0, 40.0, 50.0, 60.0, 70.0, 80.0, 90.0, 100.0, 150.0, 200.0, 250.0, 300.0, 400.0, 500.0, 600.0, 1000.0],
-     [0.0, 0.038, 0.0653, 0.102, 0.1253, 0.1752, 0.206, 0.241, 0.257, 0.293, 0.318, 0.465, 0.589, 0.675, 0.729, 0.805, 0.862, 0.905, 1.0]
-    ],
-    "note": "face printed to 600 m; Lua scale continues to 1000 m"
-   },
-   {
-    "id": "attitude_pitch",
-    "facePng": "mig_face_attitude.png",
-    "needlePng": ["mig_adi_drum.png", "mig_adi_aircraft.png"],
-    "xOffsetFromCenter": -265,
-    "y": 1107,
-    "radius": 97,
-    "minVal": -90,
-    "maxVal": 90,
-    "unit": "deg",
-    "luaGauge": "KPP_Pitch",
-    "arg": 109,
-    "scale": [
-     [-90.0, 90.0],
-     [-1.0, 1.0]
-    ],
-    "note": "pitch drum; bank is attitude_bank"
-   },
-   {
-    "id": "attitude_bank",
-    "facePng": "mig_face_attitude.png",
-    "needlePng": "mig_adi_aircraft.png",
-    "xOffsetFromCenter": -265,
-    "y": 1107,
-    "radius": 97,
-    "minVal": -180,
-    "maxVal": 180,
-    "unit": "deg",
-    "luaGauge": "KPP_Bank",
-    "arg": 108,
-    "scale": [
-     [0.0, 360.0],
-     [-1.0, 1.0]
-    ],
-    "note": "Lua input is 0-2pi rad mapped to -1..1"
-   },
-   {
-    "id": "course",
-    "facePng": "mig_face_course.png",
-    "needlePng": ["mig_course_card.png", "mig_needle_course_set.png", "mig_needle_ark.png"],
-    "xOffsetFromCenter": -271,
-    "y": 1345,
-    "radius": 113,
-    "minVal": 0,
-    "maxVal": 360,
-    "unit": "deg",
-    "luaGauge": "KSI_course_indicator",
-    "arg": 111,
-    "scale": [
-     [0.0, 360.0],
-     [0.0, 1.0]
-    ],
-    "note": "set course arg 68, radio compass arg 36"
-   },
-   {
-    "id": "climb_turn",
-    "facePng": "mig_face_climb_turn.png",
-    "needlePng": "mig_needle_climb_turn.png",
-    "xOffsetFromCenter": -69,
-    "y": 1123,
-    "radius": 75,
-    "minVal": -400,
-    "maxVal": 400,
-    "unit": "m/s",
-    "luaGauge": "DA200_VerticalVelocity",
-    "arg": 106,
-    "scale": [
-     [-400.0, -200.0, -100.0, -50.0, -20.0, -10.0, 0.0, 10.0, 20.0, 50.0, 100.0, 200.0, 400.0],
-     [-1.0, -0.875, -0.749, -0.57, -0.492, -0.238, 0.016, 0.257, 0.499, 0.568, 0.749, 0.871, 1.0]
-    ],
-    "note": "turn needle arg 107, slip ball arg 31"
-   },
-   {
-    "id": "mach_tas",
-    "facePng": "mig_face_mach_tas.png",
-    "needlePng": "mig_needle_mach_tas.png",
-    "xOffsetFromCenter": -71,
-    "y": 1315,
-    "radius": 71,
-    "minVal": 0.6,
-    "maxVal": 3.0,
-    "unit": "M",
-    "luaGauge": "M_indicator",
-    "arg": 102,
-    "scale": [
-     [0.0, 0.6, 0.7, 0.8, 0.9, 1.0, 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 2.0, 3.0],
-     [0.0, 0.202, 0.234, 0.266, 0.299, 0.332, 0.364, 0.397, 0.429, 0.462, 0.495, 0.527, 0.563, 0.6, 0.63, 0.66, 1.0]
-    ],
-    "note": "TAS hand arg 101, 600-3000 km/h"
-   },
-   {
-    "id": "clock",
-    "facePng": "mig_face_clock.png",
-    "needlePng": "mig_needle_clock.png",
-    "xOffsetFromCenter": -90,
-    "y": 1498,
-    "radius": 70,
-    "minVal": 0,
-    "maxVal": 12,
-    "unit": "h",
-    "luaGauge": null,
-    "arg": null,
-    "note": "driven by the device, no scale in mainpanel_init.lua"
-   },
-   {
-    "id": "radar",
-    "facePng": "mig_face_radar.png",
-    "needlePng": "mig_needle_radar.png",
-    "xOffsetFromCenter": 153,
-    "y": 1185,
-    "radius": 130,
-    "minVal": 0,
-    "maxVal": 30,
-    "unit": "km",
-    "luaGauge": null,
-    "arg": null,
-    "note": "screen, not a dial; RP-22 range"
-   },
-   {
-    "id": "rpm",
-    "facePng": "mig_face_rpm.png",
-    "needlePng": "mig_needle_rpm.png",
-    "xOffsetFromCenter": 452,
-    "y": 1108,
-    "radius": 76,
-    "minVal": 0,
-    "maxVal": 110,
-    "unit": "% RPM",
-    "luaGauge": "ENGINE_RPM",
-    "arg": 50,
-    "scale": [
-     [0.0, 110.0],
-     [0.0, 1.0]
-    ],
-    "note": "second hand arg 670"
-   },
-   {
-    "id": "exhaust_temp",
-    "facePng": "mig_face_exhaust_temp.png",
-    "needlePng": "mig_needle_exhaust_temp.png",
-    "xOffsetFromCenter": 462,
-    "y": 1287,
-    "radius": 69,
-    "minVal": 300,
-    "maxVal": 900,
-    "unit": "degC",
-    "luaGauge": "ENGINE_TEMP",
-    "arg": 51,
-    "scale": [
-     [300.0, 400.0, 500.0, 600.0, 650.0, 700.0, 750.0, 800.0, 850.0, 900.0],
-     [0.0, 0.107, 0.244, 0.381, 0.505, 0.629, 0.733, 0.85, 0.935, 1.0]
+    [
+     0.0,
+     0.193,
+     0.394,
+     0.602,
+     0.807,
+     1.0
     ]
-   },
-   {
-    "id": "fuel",
-    "facePng": "mig_face_fuel.png",
-    "needlePng": "mig_needle_fuel.png",
-    "xOffsetFromCenter": 463,
-    "y": 1462,
-    "radius": 68,
-    "minVal": 0,
-    "maxVal": 6000,
-    "unit": "L",
-    "luaGauge": "FUEL_METER",
-    "arg": 52,
-    "scale": [
-     [0.0, 1000.0, 2000.0, 3000.0, 4000.0, 6000.0],
-     [0.0, 0.173, 0.33, 0.485, 0.642, 1.0]
-    ]
-   },
-   {
-    "id": "hydraulic_primary",
-    "facePng": "mig_face_hydraulic.png",
-    "needlePng": "mig_needle_hydraulic_primary.png",
-    "xOffsetFromCenter": 324,
-    "y": 1488,
-    "radius": 55,
-    "minVal": 0,
-    "maxVal": 300,
-    "unit": "kg/cm2",
-    "luaGauge": "PRIMARY_GIDRO_Pressure_needle",
-    "arg": 126,
-    "scale": [
-     [0.0, 300.0],
-     [0.0, 1.0]
-    ]
-   },
-   {
-    "id": "hydraulic_booster",
-    "facePng": "mig_face_hydraulic.png",
-    "needlePng": "mig_needle_hydraulic_booster.png",
-    "xOffsetFromCenter": 324,
-    "y": 1488,
-    "radius": 55,
-    "minVal": 0,
-    "maxVal": 300,
-    "unit": "kg/cm2",
-    "luaGauge": "SECONDARY_GIDRO_Pressure_needle",
-    "arg": 125,
-    "scale": [
-     [0.0, 300.0],
-     [0.0, 1.0]
-    ]
-   },
-   {
-    "id": "nosecone",
-    "facePng": "mig_face_nosecone.png",
-    "needlePng": "mig_needle_nosecone.png",
-    "xOffsetFromCenter": -306,
-    "y": 678,
-    "radius": 49,
-    "minVal": 0,
-    "maxVal": 100,
-    "unit": "%",
-    "luaGauge": "KONUS_UPES_3_instrument",
-    "arg": 66,
-    "scale": [
-     [0.0, 10.0, 20.0, 30.0, 40.0, 50.0, 60.0, 70.0, 80.0, 90.0, 100.0],
-     [0.0, 0.095, 0.195, 0.296, 0.399, 0.499, 0.597, 0.695, 0.795, 0.899, 1.0]
+   ],
+   "note": "long hand 0-1000 m per turn (arg 104); short hand 0-30 km (arg 112)"
+  },
+  {
+   "id": "radar_altimeter",
+   "facePng": "mig_face_radar_altimeter.png",
+   "needlePng": "mig_needle_radar_altimeter.png",
+   "xOffsetFromCenter": -481.4,
+   "y": 1393.5,
+   "radius": 61.9,
+   "minVal": 0,
+   "maxVal": 600,
+   "unit": "m",
+   "luaGauge": "RADIO_ALTIMETER_indicator",
+   "arg": 103,
+   "scale": [
+    [
+     0.0,
+     20.0,
+     40.0,
+     60.0,
+     100.0,
+     200.0,
+     300.0,
+     400.0,
+     600.0,
+     1000.0
     ],
-    "note": "numerals x10%"
-   },
-   {
-    "id": "aru_arm",
-    "facePng": "mig_face_aru_arm.png",
-    "needlePng": "mig_needle_aru_arm.png",
-    "xOffsetFromCenter": -302,
-    "y": 809,
-    "radius": 46,
-    "minVal": 0,
-    "maxVal": 1,
-    "unit": "fraction",
-    "luaGauge": "ARU_3G_instrument",
-    "arg": 64,
-    "scale": [
-     [0.0, 1.0],
-     [0.0, 1.0]
-    ],
-    "note": "face marks speed x100 km/h and altitude km; Lua gives 0-1 only"
-   },
-   {
-    "id": "g_meter",
-    "facePng": "mig_face_g_meter.png",
-    "needlePng": "mig_needle_g_meter.png",
-    "xOffsetFromCenter": 312,
-    "y": 796,
-    "radius": 58,
-    "minVal": -5,
-    "maxVal": 10,
-    "unit": "g",
-    "luaGauge": "ACCELEROMETER",
-    "arg": 110,
-    "scale": [
-     [-5.0, -4.0, -3.0, -2.0, -1.0, 0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 10.02],
-     [-0.394, -0.309, -0.238, -0.16, -0.081, 0.0, 0.088, 0.187, 0.29, 0.388, 0.492, 0.603, 0.702, 0.802, 0.902, 0.993, 1.0]
-    ],
-    "note": "max hand arg 113, min hand arg 114"
-   },
-   {
-    "id": "aoa",
-    "facePng": "mig_face_aoa.png",
-    "needlePng": "mig_needle_aoa.png",
-    "xOffsetFromCenter": 444,
-    "y": 797,
-    "radius": 57,
-    "minVal": -10,
-    "maxVal": 35,
-    "unit": "deg",
-    "luaGauge": "UUA_indicator",
-    "arg": 105,
-    "scale": [
-     [-10.0, -5.0, 0.0, 5.0, 10.0, 16.72, 20.0, 25.0, 30.0, 35.0],
-     [-0.3, -0.14, 0.0, 0.153, 0.29, 0.43, 0.57, 0.707, 0.85, 1.0]
+    [
+     -0.33333,
+     -0.23056,
+     -0.12778,
+     -0.03889,
+     0.03889,
+     0.11944,
+     0.18333,
+     0.24722,
+     0.31111,
+     0.34444
     ]
-   },
-   {
-    "id": "radar_warning",
-    "facePng": "mig_face_radar_warning.png",
-    "needlePng": "mig_needle_radar_warning.png",
-    "xOffsetFromCenter": 247,
-    "y": 675,
-    "radius": 49,
-    "minVal": 0,
-    "maxVal": 1,
-    "unit": "lamp",
-    "luaGauge": null,
-    "arg": null,
-    "note": "four sector lamps args 601-604"
-   }
-  ],
-  "switches": [
-   {
-    "id": "weapon_selector",
-    "assetPng": "mig_sw_weapon_selector.png",
-    "xOffsetFromCenter": -439,
-    "y": 755,
-    "width": 130,
-    "height": 110,
-    "minVal": 0,
-    "maxVal": 1,
-    "unit": "11 positions",
-    "arg": 235
-   },
-   {
-    "id": "weapon_air_ground",
-    "assetPng": "mig_sw_weapon_air_ground.png",
-    "xOffsetFromCenter": -582,
-    "y": 825,
-    "width": 26,
-    "height": 60,
-    "minVal": 0,
-    "maxVal": 1,
-    "unit": "2 positions",
-    "arg": 230
-   },
-   {
-    "id": "missile_ir_off_radar",
-    "assetPng": "mig_sw_missile_ir_off_radar.png",
-    "xOffsetFromCenter": -531,
-    "y": 825,
-    "width": 26,
-    "height": 60,
-    "minVal": 0,
-    "maxVal": 1,
-    "unit": "3 positions",
-    "arg": 231
-   },
-   {
-    "id": "gun_charge_1",
-    "assetPng": "mig_sw_gun_charge_1.png",
-    "xOffsetFromCenter": -490,
-    "y": 849,
-    "width": 30,
-    "height": 30,
-    "minVal": 0,
-    "maxVal": 1,
-    "unit": "button",
-    "arg": 232
-   },
-   {
-    "id": "gun_charge_2",
-    "assetPng": "mig_sw_gun_charge_2.png",
-    "xOffsetFromCenter": -437,
-    "y": 849,
-    "width": 30,
-    "height": 30,
-    "minVal": 0,
-    "maxVal": 1,
-    "unit": "button",
-    "arg": 233
-   },
-   {
-    "id": "gun_charge_3",
-    "assetPng": "mig_sw_gun_charge_3.png",
-    "xOffsetFromCenter": -385,
-    "y": 849,
-    "width": 30,
-    "height": 30,
-    "minVal": 0,
-    "maxVal": 1,
-    "unit": "button",
-    "arg": 234
-   },
-   {
-    "id": "nosecone_manual",
-    "assetPng": "mig_sw_nosecone_manual.png",
-    "xOffsetFromCenter": -380,
-    "y": 672,
-    "width": 22,
-    "height": 22,
-    "minVal": 0,
-    "maxVal": 1,
-    "unit": "knob",
-    "arg": 236
-   },
-   {
-    "id": "canopy_deice",
-    "assetPng": "mig_sw_canopy_deice.png",
-    "xOffsetFromCenter": -230,
-    "y": 750,
-    "width": 48,
-    "height": 48,
-    "minVal": 0,
-    "maxVal": 1,
-    "unit": "button",
-    "arg": 239
-   },
-   {
-    "id": "nosewheel_brake",
-    "assetPng": "mig_sw_nosewheel_brake.png",
-    "xOffsetFromCenter": -239,
-    "y": 868,
-    "width": 26,
-    "height": 50,
-    "minVal": 0,
-    "maxVal": 1,
-    "unit": "2 positions",
-    "arg": 238
-   },
-   {
-    "id": "rsbn_mode",
-    "assetPng": "mig_sw_rsbn_mode.png",
-    "xOffsetFromCenter": -181,
-    "y": 839,
-    "width": 20,
-    "height": 46,
-    "minVal": 0,
-    "maxVal": 1,
-    "unit": "3 positions",
-    "arg": 240
-   },
-   {
-    "id": "sight_mode_auto",
-    "assetPng": "mig_sw_sight_mode_auto.png",
-    "xOffsetFromCenter": -199,
-    "y": 694,
-    "width": 34,
-    "height": 34,
-    "minVal": 0,
-    "maxVal": 1,
-    "unit": "2 positions",
-    "arg": 241
-   },
-   {
-    "id": "sight_bomb_shoot",
-    "assetPng": "mig_sw_sight_bomb_shoot.png",
-    "xOffsetFromCenter": -199,
-    "y": 643,
-    "width": 34,
-    "height": 34,
-    "minVal": 0,
-    "maxVal": 1,
-    "unit": "2 positions",
-    "arg": 242
-   },
-   {
-    "id": "sight_rocket_gun",
-    "assetPng": "mig_sw_sight_rocket_gun.png",
-    "xOffsetFromCenter": -199,
-    "y": 592,
-    "width": 34,
-    "height": 34,
-    "minVal": 0,
-    "maxVal": 1,
-    "unit": "2 positions",
-    "arg": 243
-   },
-   {
-    "id": "rwr_volume",
-    "assetPng": "mig_sw_rwr_volume.png",
-    "xOffsetFromCenter": 342,
-    "y": 700,
-    "width": 44,
-    "height": 44,
-    "minVal": 0,
-    "maxVal": 1,
-    "unit": "knob",
-    "arg": 225
-   },
-   {
-    "id": "g_reset",
-    "assetPng": "mig_sw_g_reset.png",
-    "xOffsetFromCenter": 374,
-    "y": 852,
-    "width": 22,
-    "height": 22,
-    "minVal": 0,
-    "maxVal": 1,
-    "unit": "button",
-    "arg": 228
-   },
-   {
-    "id": "pitot_selector",
-    "assetPng": "mig_sw_pitot_selector.png",
-    "xOffsetFromCenter": 548,
-    "y": 842,
-    "width": 62,
-    "height": 62,
-    "minVal": 0,
-    "maxVal": 1,
-    "unit": "2 positions",
-    "arg": 229
-   },
-   {
-    "id": "emergency_brake",
-    "assetPng": "mig_sw_emergency_brake.png",
-    "xOffsetFromCenter": -472,
-    "y": 952,
-    "width": 72,
-    "height": 50,
-    "minVal": 0,
-    "maxVal": 1,
-    "unit": "2 positions",
-    "arg": 237
-   },
-   {
-    "id": "marker_far_near",
-    "assetPng": "mig_sw_marker_far_near.png",
-    "xOffsetFromCenter": -354,
-    "y": 941,
-    "width": 110,
-    "height": 34,
-    "minVal": 0,
-    "maxVal": 1,
-    "unit": "2 positions",
-    "arg": 254
-   },
-   {
-    "id": "sorc_master_lamp",
-    "assetPng": "mig_sw_sorc_master_lamp.png",
-    "xOffsetFromCenter": -250,
-    "y": 960,
-    "width": 32,
-    "height": 40,
-    "minVal": 0,
-    "maxVal": 1,
-    "unit": "button lamp",
-    "arg": 255
-   },
-   {
-    "id": "drop_wing_tanks",
-    "assetPng": "mig_sw_drop_wing_tanks.png",
-    "xOffsetFromCenter": -128,
-    "y": 962,
-    "width": 58,
-    "height": 74,
-    "minVal": 0,
-    "maxVal": 1,
-    "unit": "guarded button",
-    "arg": 256
-   },
-   {
-    "id": "compass_align",
-    "assetPng": "mig_sw_compass_align.png",
-    "xOffsetFromCenter": -50,
-    "y": 992,
-    "width": 44,
-    "height": 44,
-    "minVal": 0,
-    "maxVal": 1,
-    "unit": "button",
-    "arg": 258
-   },
-   {
-    "id": "attitude_cage",
-    "assetPng": "mig_sw_attitude_cage.png",
-    "xOffsetFromCenter": -358,
-    "y": 1216,
-    "width": 34,
-    "height": 34,
-    "minVal": 0,
-    "maxVal": 1,
-    "unit": "button",
-    "arg": 259
-   },
-   {
-    "id": "danger_height",
-    "assetPng": "mig_sw_danger_height.png",
-    "xOffsetFromCenter": -392,
-    "y": 992,
-    "width": 42,
-    "height": 42,
-    "minVal": 0,
-    "maxVal": 0.98,
-    "unit": "8 positions",
-    "arg": 284
-   }
-  ]
- };
+   ],
+   "note": "face printed to 600 m; Lua scale continues to 1000 m"
+  },
+  {
+   "id": "attitude_pitch",
+   "facePng": "mig_face_attitude.png",
+   "needlePng": [
+    "mig_adi_drum.png",
+    "mig_adi_aircraft.png"
+   ],
+   "xOffsetFromCenter": -257.2,
+   "y": 1111.3,
+   "radius": 90.9,
+   "minVal": -90,
+   "maxVal": 90,
+   "unit": "deg",
+   "luaGauge": "KPP_Pitch",
+   "arg": 109,
+   "scale": [
+    [
+     -90.0,
+     90.0
+    ],
+    [
+     -1.0,
+     1.0
+    ]
+   ],
+   "note": "pitch drum; bank is attitude_bank"
+  },
+  {
+   "id": "attitude_bank",
+   "facePng": "mig_face_attitude.png",
+   "needlePng": "mig_adi_aircraft.png",
+   "xOffsetFromCenter": -257.2,
+   "y": 1111.3,
+   "radius": 90.9,
+   "minVal": -180,
+   "maxVal": 180,
+   "unit": "deg",
+   "luaGauge": "KPP_Bank",
+   "arg": 108,
+   "scale": [
+    [
+     0.0,
+     360.0
+    ],
+    [
+     -1.0,
+     1.0
+    ]
+   ],
+   "note": "Lua input is 0-2pi rad mapped to -1..1"
+  },
+  {
+   "id": "course",
+   "facePng": "mig_face_course.png",
+   "needlePng": [
+    "mig_course_card.png",
+    "mig_needle_course_set.png",
+    "mig_needle_ark.png"
+   ],
+   "xOffsetFromCenter": -255.6,
+   "y": 1327.7,
+   "radius": 91.7,
+   "minVal": 0,
+   "maxVal": 360,
+   "unit": "deg",
+   "luaGauge": "KSI_course_indicator",
+   "arg": 111,
+   "scale": [
+    [
+     0.0,
+     360.0
+    ],
+    [
+     0.0,
+     1.0
+    ]
+   ],
+   "note": "set course arg 68, radio compass arg 36"
+  },
+  {
+   "id": "climb_turn",
+   "facePng": "mig_face_climb_turn.png",
+   "needlePng": "mig_needle_climb_turn.png",
+   "xOffsetFromCenter": -72.1,
+   "y": 1131.7,
+   "radius": 58.6,
+   "minVal": -400,
+   "maxVal": 400,
+   "unit": "m/s",
+   "luaGauge": "DA200_VerticalVelocity",
+   "arg": 106,
+   "scale": [
+    [
+     -400.0,
+     -200.0,
+     -100.0,
+     -50.0,
+     -20.0,
+     -10.0,
+     0.0,
+     10.0,
+     20.0,
+     50.0,
+     100.0,
+     200.0,
+     400.0
+    ],
+    [
+     -0.73889,
+     -0.66111,
+     -0.57778,
+     -0.5,
+     -0.41111,
+     -0.33889,
+     -0.25,
+     -0.16111,
+     -0.08889,
+     0.0,
+     0.07778,
+     0.16111,
+     0.23889
+    ]
+   ],
+   "note": "turn needle arg 107, slip ball arg 31"
+  },
+  {
+   "id": "mach_tas",
+   "facePng": "mig_face_mach_tas.png",
+   "needlePng": "mig_needle_mach_tas.png",
+   "xOffsetFromCenter": -72.1,
+   "y": 1297.9,
+   "radius": 62.7,
+   "minVal": 0.6,
+   "maxVal": 3.0,
+   "unit": "M",
+   "luaGauge": "M_indicator",
+   "arg": 102,
+   "scale": [
+    [
+     0.0,
+     0.6,
+     0.8,
+     1.0,
+     1.2,
+     1.4,
+     1.6,
+     1.8,
+     2.0,
+     2.2,
+     2.4,
+     2.6,
+     2.8,
+     3.0
+    ],
+    [
+     0.0,
+     0.02778,
+     0.1,
+     0.17778,
+     0.26111,
+     0.33889,
+     0.41667,
+     0.5,
+     0.57222,
+     0.64444,
+     0.73333,
+     0.81111,
+     0.88889,
+     0.96111
+    ]
+   ],
+   "note": "TAS hand arg 101, 600-3000 km/h"
+  },
+  {
+   "id": "clock",
+   "facePng": "mig_face_clock.png",
+   "needlePng": "mig_needle_clock.png",
+   "xOffsetFromCenter": -70.6,
+   "y": 1439.0,
+   "radius": 53.3,
+   "minVal": 0,
+   "maxVal": 12,
+   "unit": "h",
+   "luaGauge": null,
+   "arg": null,
+   "note": "driven by the device, no scale in mainpanel_init.lua"
+  },
+  {
+   "id": "radar",
+   "facePng": "mig_face_radar.png",
+   "needlePng": "mig_needle_radar.png",
+   "xOffsetFromCenter": 170.9,
+   "y": 1185.0,
+   "radius": 137.0,
+   "minVal": 0,
+   "maxVal": 30,
+   "unit": "km",
+   "luaGauge": null,
+   "arg": null,
+   "note": "screen, not a dial; RP-22 range"
+  },
+  {
+   "id": "rpm",
+   "facePng": "mig_face_rpm.png",
+   "needlePng": "mig_needle_rpm.png",
+   "xOffsetFromCenter": 486.1,
+   "y": 1105.0,
+   "radius": 64.3,
+   "minVal": 0,
+   "maxVal": 110,
+   "unit": "% RPM",
+   "luaGauge": "ENGINE_RPM",
+   "arg": 50,
+   "scale": [
+    [
+     0.0,
+     110.0
+    ],
+    [
+     0.12222,
+     1.09722
+    ]
+   ],
+   "note": "second hand arg 670"
+  },
+  {
+   "id": "exhaust_temp",
+   "facePng": "mig_face_exhaust_temp.png",
+   "needlePng": "mig_needle_exhaust_temp.png",
+   "xOffsetFromCenter": 486.1,
+   "y": 1252.4,
+   "radius": 59.6,
+   "minVal": 300,
+   "maxVal": 900,
+   "unit": "degC",
+   "luaGauge": "ENGINE_TEMP",
+   "arg": 51,
+   "scale": [
+    [
+     300.0,
+     400.0,
+     500.0,
+     600.0,
+     700.0,
+     800.0,
+     900.0
+    ],
+    [
+     -0.3,
+     -0.225,
+     -0.15,
+     -0.07778,
+     0.08333,
+     0.24444,
+     0.325
+    ]
+   ]
+  },
+  {
+   "id": "fuel",
+   "facePng": "mig_face_fuel.png",
+   "needlePng": "mig_needle_fuel.png",
+   "xOffsetFromCenter": 486.1,
+   "y": 1392.0,
+   "radius": 55.5,
+   "minVal": 0,
+   "maxVal": 6000,
+   "unit": "L",
+   "luaGauge": "FUEL_METER",
+   "arg": 52,
+   "scale": [
+    [
+     0.0,
+     1000.0,
+     2000.0,
+     3000.0,
+     4000.0,
+     5000.0,
+     6000.0
+    ],
+    [
+     -0.43056,
+     -0.29444,
+     -0.15,
+     0.0,
+     0.15,
+     0.29444,
+     0.44444
+    ]
+   ]
+  },
+  {
+   "id": "hydraulic_primary",
+   "facePng": "mig_face_hydraulic.png",
+   "needlePng": "mig_needle_hydraulic_primary.png",
+   "xOffsetFromCenter": 346.5,
+   "y": 1415.5,
+   "radius": 47.0,
+   "minVal": 0,
+   "maxVal": 300,
+   "unit": "kg/cm2",
+   "luaGauge": "PRIMARY_GIDRO_Pressure_needle",
+   "arg": 126,
+   "scale": [
+    [
+     0.0,
+     100.0,
+     200.0,
+     300.0
+    ],
+    [
+     0.56111,
+     0.44444,
+     0.32778,
+     0.21111
+    ]
+   ]
+  },
+  {
+   "id": "hydraulic_booster",
+   "facePng": "mig_face_hydraulic.png",
+   "needlePng": "mig_needle_hydraulic_booster.png",
+   "xOffsetFromCenter": 346.5,
+   "y": 1415.5,
+   "radius": 47.0,
+   "minVal": 0,
+   "maxVal": 300,
+   "unit": "kg/cm2",
+   "luaGauge": "SECONDARY_GIDRO_Pressure_needle",
+   "arg": 125,
+   "scale": [
+    [
+     0.0,
+     100.0,
+     200.0,
+     300.0
+    ],
+    [
+     0.78333,
+     0.88056,
+     0.97778,
+     1.075
+    ]
+   ]
+  },
+  {
+   "id": "nosecone",
+   "facePng": "mig_face_nosecone.png",
+   "needlePng": "mig_needle_nosecone.png",
+   "xOffsetFromCenter": -306,
+   "y": 678,
+   "radius": 49,
+   "minVal": 0,
+   "maxVal": 100,
+   "unit": "%",
+   "luaGauge": "KONUS_UPES_3_instrument",
+   "arg": 66,
+   "scale": [
+    [
+     0.0,
+     10.0,
+     20.0,
+     30.0,
+     40.0,
+     50.0,
+     60.0,
+     70.0,
+     80.0,
+     90.0,
+     100.0
+    ],
+    [
+     0.0,
+     0.095,
+     0.195,
+     0.296,
+     0.399,
+     0.499,
+     0.597,
+     0.695,
+     0.795,
+     0.899,
+     1.0
+    ]
+   ],
+   "note": "numerals x10%"
+  },
+  {
+   "id": "aru_arm",
+   "facePng": "mig_face_aru_arm.png",
+   "needlePng": "mig_needle_aru_arm.png",
+   "xOffsetFromCenter": -302,
+   "y": 809,
+   "radius": 46,
+   "minVal": 0,
+   "maxVal": 1,
+   "unit": "fraction",
+   "luaGauge": "ARU_3G_instrument",
+   "arg": 64,
+   "scale": [
+    [
+     0.0,
+     1.0
+    ],
+    [
+     0.0,
+     1.0
+    ]
+   ],
+   "note": "face marks speed x100 km/h and altitude km; Lua gives 0-1 only"
+  },
+  {
+   "id": "g_meter",
+   "facePng": "mig_face_g_meter.png",
+   "needlePng": "mig_needle_g_meter.png",
+   "xOffsetFromCenter": 312,
+   "y": 796,
+   "radius": 58,
+   "minVal": -5,
+   "maxVal": 10,
+   "unit": "g",
+   "luaGauge": "ACCELEROMETER",
+   "arg": 110,
+   "scale": [
+    [
+     -5.0,
+     -4.0,
+     -3.0,
+     -2.0,
+     -1.0,
+     0.0,
+     1.0,
+     2.0,
+     3.0,
+     4.0,
+     5.0,
+     6.0,
+     7.0,
+     8.0,
+     9.0,
+     10.0,
+     10.02
+    ],
+    [
+     -0.394,
+     -0.309,
+     -0.238,
+     -0.16,
+     -0.081,
+     0.0,
+     0.088,
+     0.187,
+     0.29,
+     0.388,
+     0.492,
+     0.603,
+     0.702,
+     0.802,
+     0.902,
+     0.993,
+     1.0
+    ]
+   ],
+   "note": "max hand arg 113, min hand arg 114"
+  },
+  {
+   "id": "aoa",
+   "facePng": "mig_face_aoa.png",
+   "needlePng": "mig_needle_aoa.png",
+   "xOffsetFromCenter": 444,
+   "y": 797,
+   "radius": 57,
+   "minVal": -10,
+   "maxVal": 35,
+   "unit": "deg",
+   "luaGauge": "UUA_indicator",
+   "arg": 105,
+   "scale": [
+    [
+     -10.0,
+     -5.0,
+     0.0,
+     5.0,
+     10.0,
+     16.72,
+     20.0,
+     25.0,
+     30.0,
+     35.0
+    ],
+    [
+     -0.3,
+     -0.14,
+     0.0,
+     0.153,
+     0.29,
+     0.43,
+     0.57,
+     0.707,
+     0.85,
+     1.0
+    ]
+   ]
+  },
+  {
+   "id": "radar_warning",
+   "facePng": "mig_face_radar_warning.png",
+   "needlePng": "mig_needle_radar_warning.png",
+   "xOffsetFromCenter": 247,
+   "y": 675,
+   "radius": 49,
+   "minVal": 0,
+   "maxVal": 1,
+   "unit": "lamp",
+   "luaGauge": null,
+   "arg": null,
+   "note": "four sector lamps args 601-604"
+  },
+  {
+   "id": "voltmeter",
+   "xOffsetFromCenter": 31.4,
+   "y": 1462.5,
+   "radius": 28.2,
+   "units": "V",
+   "facePng": "mig_face_voltmeter.png",
+   "needlePng": "mig_needle_voltmeter.png",
+   "scale": [
+    [
+     0.0,
+     30.0
+    ],
+    [
+     -0.378,
+     0.378
+    ]
+   ]
+  }
+ ],
+ "switches": [
+  {
+   "id": "weapon_selector",
+   "assetPng": "mig_sw_weapon_selector.png",
+   "xOffsetFromCenter": -439,
+   "y": 755,
+   "width": 130,
+   "height": 110,
+   "minVal": 0,
+   "maxVal": 1,
+   "unit": "11 positions",
+   "arg": 235
+  },
+  {
+   "id": "weapon_air_ground",
+   "assetPng": "mig_sw_weapon_air_ground.png",
+   "xOffsetFromCenter": -582,
+   "y": 825,
+   "width": 26,
+   "height": 60,
+   "minVal": 0,
+   "maxVal": 1,
+   "unit": "2 positions",
+   "arg": 230
+  },
+  {
+   "id": "missile_ir_off_radar",
+   "assetPng": "mig_sw_missile_ir_off_radar.png",
+   "xOffsetFromCenter": -531,
+   "y": 825,
+   "width": 26,
+   "height": 60,
+   "minVal": 0,
+   "maxVal": 1,
+   "unit": "3 positions",
+   "arg": 231
+  },
+  {
+   "id": "gun_charge_1",
+   "assetPng": "mig_sw_gun_charge_1.png",
+   "xOffsetFromCenter": -490,
+   "y": 849,
+   "width": 30,
+   "height": 30,
+   "minVal": 0,
+   "maxVal": 1,
+   "unit": "button",
+   "arg": 232
+  },
+  {
+   "id": "gun_charge_2",
+   "assetPng": "mig_sw_gun_charge_2.png",
+   "xOffsetFromCenter": -437,
+   "y": 849,
+   "width": 30,
+   "height": 30,
+   "minVal": 0,
+   "maxVal": 1,
+   "unit": "button",
+   "arg": 233
+  },
+  {
+   "id": "gun_charge_3",
+   "assetPng": "mig_sw_gun_charge_3.png",
+   "xOffsetFromCenter": -385,
+   "y": 849,
+   "width": 30,
+   "height": 30,
+   "minVal": 0,
+   "maxVal": 1,
+   "unit": "button",
+   "arg": 234
+  },
+  {
+   "id": "nosecone_manual",
+   "assetPng": "mig_sw_nosecone_manual.png",
+   "xOffsetFromCenter": -380,
+   "y": 672,
+   "width": 22,
+   "height": 22,
+   "minVal": 0,
+   "maxVal": 1,
+   "unit": "knob",
+   "arg": 236
+  },
+  {
+   "id": "canopy_deice",
+   "assetPng": "mig_sw_canopy_deice.png",
+   "xOffsetFromCenter": -230,
+   "y": 750,
+   "width": 48,
+   "height": 48,
+   "minVal": 0,
+   "maxVal": 1,
+   "unit": "button",
+   "arg": 239
+  },
+  {
+   "id": "rsbn_mode",
+   "assetPng": "mig_sw_rsbn_mode.png",
+   "xOffsetFromCenter": -181,
+   "y": 839,
+   "width": 20,
+   "height": 46,
+   "minVal": 0,
+   "maxVal": 1,
+   "unit": "3 positions",
+   "arg": 240
+  },
+  {
+   "id": "sight_mode_auto",
+   "assetPng": "mig_sw_sight_mode_auto.png",
+   "xOffsetFromCenter": -199,
+   "y": 694,
+   "width": 34,
+   "height": 34,
+   "minVal": 0,
+   "maxVal": 1,
+   "unit": "2 positions",
+   "arg": 241
+  },
+  {
+   "id": "sight_bomb_shoot",
+   "assetPng": "mig_sw_sight_bomb_shoot.png",
+   "xOffsetFromCenter": -199,
+   "y": 643,
+   "width": 34,
+   "height": 34,
+   "minVal": 0,
+   "maxVal": 1,
+   "unit": "2 positions",
+   "arg": 242
+  },
+  {
+   "id": "sight_rocket_gun",
+   "assetPng": "mig_sw_sight_rocket_gun.png",
+   "xOffsetFromCenter": -199,
+   "y": 592,
+   "width": 34,
+   "height": 34,
+   "minVal": 0,
+   "maxVal": 1,
+   "unit": "2 positions",
+   "arg": 243
+  },
+  {
+   "id": "rwr_volume",
+   "assetPng": "mig_sw_rwr_volume.png",
+   "xOffsetFromCenter": 342,
+   "y": 700,
+   "width": 44,
+   "height": 44,
+   "minVal": 0,
+   "maxVal": 1,
+   "unit": "knob",
+   "arg": 225
+  },
+  {
+   "id": "g_reset",
+   "assetPng": "mig_sw_g_reset.png",
+   "xOffsetFromCenter": 374,
+   "y": 852,
+   "width": 22,
+   "height": 22,
+   "minVal": 0,
+   "maxVal": 1,
+   "unit": "button",
+   "arg": 228
+  }
+ ]
+};
 
 // How far each dial turns: [angle at output 0, degrees for output 1], clockwise from the top. The faces are lettered from these same numbers.
-const DIAL={"airspeed": [0, 720], "altimeter": [0, 360], "radar_altimeter": [-110, 252], "climb_turn": [-90, 180], "mach_tas": [-5, 355], "rpm": [12, 360], "exhaust_temp": [-115, 220], "fuel": [197, 308], "hydraulic_primary": [210, 120], "hydraulic_booster": [150, -120], "nosecone": [180, 300], "aru_arm": [-125, 250], "g_meter": [0, 226], "aoa": [210, 176], "course": [0, 360]};
+const DIAL={"airspeed": [0, 720], "altimeter": [0, 360], "radar_altimeter": [0, 360], "climb_turn": [0, 360], "mach_tas": [0, 360], "rpm": [0, 360], "exhaust_temp": [0, 360], "fuel": [0, 360], "hydraulic_primary": [0, 360], "hydraulic_booster": [0, 360], "nosecone": [180, 300], "aru_arm": [-125, 250], "g_meter": [0, 226], "aoa": [210, 176], "course": [0, 360], "voltmeter": [0, 360]};
 
 // Second hands that LAYOUT_CONFIG names only in its notes. Scales from mainpanel_init.lua.
 const LAYERS={
   altimeter_km:[[0,5000,10000,15000,20000,25000,30000],[0,.155,.302,.457,.621,.784,.95]],
-  tas:[[0,599.8,699.8,799.9,900,1000.1,1099.8,1199.9,1300,1400,1499.8,1599.8,1699.9,1800,1900.1,1999.8,2099.9,2200,2300,2400.1,2499.8,2999.9],[0,.2,.232,.264,.296,.329,.361,.394,.427,.46,.493,.526,.561,.598,.63,.66,.695,.729,.762,.795,.829,1]],
+  tas:[[0,600,800,1000,1200,1400,1600,1800,2000,2200,2400,2600,2800,3000],[0,10,36,64,94,122,150,180,206,232,264,292,320,346].map(a=>a/360)],
   turn:[[-2.54,2.54],[-1,1]]
 };
-const DRUM_PX_PER_DEG=4.6;                       // canvas pixels per degree of pitch
-const EXTRA_ART=['mig_tub_left.png','mig_equipment.png','mig_glass.png','mig_needle_clock_hour.png','mig_needle_tas.png','mig_needle_rpm2.png','mig_needle_g_max.png','mig_needle_g_min.png','mig_needle_turn.png','mig_ball_slip.png'];
+const DRUM_PX_PER_DEG=2.9;                       // canvas pixels per degree of pitch
+const EXTRA_ART=['mig_tub_left.png','mig_equipment.png','mig_glass.png','mig_needle_clock_hour.png','mig_needle_tas.png','mig_needle_rpm2.png','mig_needle_g_max.png','mig_needle_g_min.png','mig_needle_turn.png','mig_ball_slip.png','mig_adi_bars.png','mig_hsi_bars.png','mig_fuel_hub.png'];
 
 // Straight-line interpolation between the given pairs, held at both ends.
 function mapScaleValue(val,scaleArray){
@@ -733,21 +928,24 @@ function drawOutside(v){
 }
 
 // ---------- instruments: needle pictures are stacked in array order ----------
+// hydraulic hands turn about a corner of the dial, not its middle
+function swing(d,k,deg){const ox=k*.50*d.radius,oy=k*.565*d.radius;disc(d.needlePng,{...d,xOffsetFromCenter:d.xOffsetFromCenter+ox,y:d.y+oy},deg)}
 const SHOW={
   airspeed:(d,v)=>disc(d.needlePng,d,turnOf('airspeed',v.airspeed)),
   altimeter:(d,v)=>{const m=turnOf('altimeter',wrap(v.altitude,1000)),km=360*mapScaleValue(v.altitude,LAYERS.altimeter_km);[...d.needlePng].forEach((n,i)=>disc(n,d,[m,km][i]))},
   radar_altimeter:(d,v)=>disc(d.needlePng,d,turnOf('radar_altimeter',v.radalt)),
-  attitude_bank:(d,v)=>disc(d.needlePng,d,(mapScaleValue(wrap(v.bank,360),d.scale)+1)*180),
-  course:(d,v)=>[-v.heading,v.course-v.heading,v.ark-v.heading].forEach((a,i)=>disc(d.needlePng[i],d,a)),
+  attitude_bank:(d,v)=>{disc(d.needlePng,d,(mapScaleValue(wrap(v.bank,360),d.scale)+1)*180);disc('mig_adi_bars.png',d)},
+  course:(d,v)=>{[-v.heading,v.course-v.heading,v.ark-v.heading].forEach((a,i)=>disc(d.needlePng[i],d,a));disc('mig_hsi_bars.png',d)},
   climb_turn:(d,v)=>{disc('mig_ball_slip.png',d,0,v.slip*.27*d.radius,(.352-.035*v.slip*v.slip)*d.radius);disc('mig_needle_turn.png',d,32*mapScaleValue(v.turn,LAYERS.turn));disc(d.needlePng,d,turnOf('climb_turn',v.vspeed))},
   mach_tas:(d,v)=>{disc('mig_needle_tas.png',d,turnOf('mach_tas',v.tas,LAYERS.tas));disc(d.needlePng,d,turnOf('mach_tas',v.mach))},
   clock:d=>{const t=new Date(),m=t.getMinutes()+t.getSeconds()/60;disc('mig_needle_clock_hour.png',d,(t.getHours()%12+m/60)*30);disc(d.needlePng,d,m*6)},
-  radar:(d,v,t)=>{if(!opt.sweep)return;const q=(t/1500)%2,s=(q<1?q:2-q)*2-1;disc(d.needlePng,d,0,s*.46*d.radius)},
+  radar:(d,v,t)=>{if(!opt.sweep)return;const q=(t/1500)%2,s=(q<1?q:2-q)*2-1;disc(d.needlePng,d,0,s*.50*d.radius)},
   rpm:(d,v)=>{disc('mig_needle_rpm2.png',d,turnOf('rpm',v.rpm*.985));disc(d.needlePng,d,turnOf('rpm',v.rpm))},
   exhaust_temp:(d,v)=>disc(d.needlePng,d,turnOf('exhaust_temp',v.egt)),
-  fuel:(d,v)=>disc(d.needlePng,d,turnOf('fuel',v.fuel)),
-  hydraulic_primary:(d,v)=>disc(d.needlePng,d,turnOf('hydraulic_primary',v.hydPrimary)),
-  hydraulic_booster:(d,v)=>disc(d.needlePng,d,turnOf('hydraulic_booster',v.hydBooster)),
+  fuel:(d,v)=>{disc(d.needlePng,d,turnOf('fuel',v.fuel));disc('mig_fuel_hub.png',d)},
+  hydraulic_primary:(d,v)=>swing(d,-1,turnOf('hydraulic_primary',v.hydPrimary)),
+  hydraulic_booster:(d,v)=>swing(d,1,turnOf('hydraulic_booster',v.hydBooster)),
+  voltmeter:d=>disc(d.needlePng,d,turnOf('voltmeter',27.5)),
   nosecone:(d,v)=>disc(d.needlePng,d,turnOf('nosecone',v.nosecone)),
   aru_arm:(d,v)=>disc(d.needlePng,d,turnOf('aru_arm',v.aru)),
   g_meter:(d,v)=>{disc('mig_needle_g_max.png',d,turnOf('g_meter',peak.max));disc('mig_needle_g_min.png',d,turnOf('g_meter',peak.min));disc(d.needlePng,d,turnOf('g_meter',v.g))},
