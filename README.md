@@ -16,3 +16,5 @@ Engine and tire sounds were recorded in the owner's AA-1C. Copyright (c) 2026 Na
 
 
 The aircraft carrier is "Gerald Ford Aircraft Carrier" by Uxman (sketchfab.com/Usman1684), licensed CC BY 4.0. It was resized and deck markings were added.
+
+The stall rattle is made from "Car rattle" by freesound_community on Pixabay (Pixabay Content License). Cut, looped and equalized. File: rattle-1.js.
