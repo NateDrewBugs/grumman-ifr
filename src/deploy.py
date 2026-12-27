@@ -1,3 +1,4 @@
+import glob
 # builds site/ for GitHub Pages from index.html, sim.js and ifr.js
 import shutil,re,time,os
 b=open('index.html').read();k=b.index('<header id="hd"');v=time.strftime('%y%m%d%H%M')
@@ -15,7 +16,9 @@ for f in('pit1','pit2','pit3','snap-fl','snap-fr','snap-fl2','snap-fr2','snap-fl
     if os.path.exists(f'site/rend/{f}.webp'):os.remove(f'site/rend/{f}.webp')
 for f in('ifr.src.js','plane.src.js','mig.src.js','mkifr.py','deploy.py'):shutil.copy(f,'site/src/')
 
-for f in('mig.json','mig.webp','mhpit.webp','lv-mgear.webp',*[f'mh-{k}.webp' for k in('fl','l','bl','fr','r','br','flu','fru','blu','bru')]):shutil.copy('rend/'+f,'site/rend/')
+for q in [*glob.glob('site/rend/mh*'),'site/rend/lv-mgear.webp']:
+    if os.path.exists(q):os.remove(q)
+for f in('mig.json','mig.webp','mipit.webp','lv-mgr2.webp',*[f'mi-{k}.webp' for k in('fl','l','bl','fr','r','br','flu','fru','blu','bru')]):shutil.copy('rend/'+f,'site/rend/')
 
 import glob
 for f in glob.glob('site/rend/mg*'):os.remove(f)
