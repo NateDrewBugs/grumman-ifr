@@ -560,10 +560,10 @@ const LAYOUT_CONFIG={
    {
     "id": "pitot_selector",
     "assetPng": "mig_sw_pitot_selector.png",
-    "xOffsetFromCenter": 521,
-    "y": 876,
-    "width": 50,
-    "height": 60,
+    "xOffsetFromCenter": 560,
+    "y": 908,
+    "width": 112,
+    "height": 112,
     "minVal": 0,
     "maxVal": 1,
     "unit": "2 positions",
@@ -572,8 +572,8 @@ const LAYOUT_CONFIG={
    {
     "id": "emergency_brake",
     "assetPng": "mig_sw_emergency_brake.png",
-    "xOffsetFromCenter": -450,
-    "y": 930,
+    "xOffsetFromCenter": -456,
+    "y": 928,
     "width": 84,
     "height": 60,
     "minVal": 0,
@@ -644,10 +644,10 @@ const LAYOUT_CONFIG={
    {
     "id": "danger_height",
     "assetPng": "mig_sw_danger_height.png",
-    "xOffsetFromCenter": -441,
-    "y": 966,
-    "width": 70,
-    "height": 70,
+    "xOffsetFromCenter": -402,
+    "y": 984,
+    "width": 52,
+    "height": 52,
     "minVal": 0,
     "maxVal": 0.98,
     "unit": "8 positions",
@@ -666,7 +666,7 @@ const LAYERS={
   turn:[[-2.54,2.54],[-1,1]]
 };
 const DRUM_PX_PER_DEG=4.6;                       // canvas pixels per degree of pitch
-const EXTRA_ART=['mig_tub_left.png','mig_equipment.png','mig_needle_clock_hour.png','mig_needle_tas.png','mig_needle_rpm2.png','mig_needle_g_max.png','mig_needle_g_min.png','mig_needle_turn.png','mig_ball_slip.png'];
+const EXTRA_ART=['mig_tub_left.png','mig_equipment.png','mig_glass.png','mig_needle_clock_hour.png','mig_needle_tas.png','mig_needle_rpm2.png','mig_needle_g_max.png','mig_needle_g_min.png','mig_needle_turn.png','mig_ball_slip.png'];
 
 // Straight-line interpolation between the given pairs, held at both ends.
 function mapScaleValue(val,scaleArray){
@@ -727,7 +727,7 @@ function buildSwitches(){
 
 // ---------- outside ----------
 function drawOutside(v){
-  const w=cv.width,eye=LAYOUT_CONFIG.canvas.eyeLineY;ctx.save();ctx.beginPath();ctx.rect(0,0,w,1160);ctx.clip();ctx.translate(centerX,eye);ctx.rotate(rad(-v.bank));ctx.translate(0,Math.tan(rad(Math.max(-60,Math.min(60,v.pitch-2))))*1150);
+  const w=cv.width,eye=LAYOUT_CONFIG.canvas.eyeLineY;ctx.save();ctx.beginPath();ctx.rect(0,0,w,cv.height);ctx.clip();ctx.translate(centerX,eye);ctx.rotate(rad(-v.bank));ctx.translate(0,Math.tan(rad(Math.max(-60,Math.min(60,v.pitch-2))))*1150);
   const sky=ctx.createLinearGradient(0,-1500,0,0);sky.addColorStop(0,'#2f6db0');sky.addColorStop(1,'#bcd6e6');ctx.fillStyle=sky;ctx.fillRect(-4000,-5000,8000,5000);
   const land=ctx.createLinearGradient(0,0,0,1200);land.addColorStop(0,'#9aa98a');land.addColorStop(1,'#5a6a3e');ctx.fillStyle=land;ctx.fillRect(-4000,0,8000,5000);ctx.restore();
 }
@@ -763,7 +763,7 @@ function drawDrum(d,v){ // pitch drum, clipped to the dial, seen through the win
 }
 const opt={sweep:true,center:false,demo:false};
 function draw(t){
-  const v=shown;ctx.clearRect(0,0,cv.width,cv.height);drawOutside(v);ctx.drawImage(still,0,0);
+  const v=shown;ctx.clearRect(0,0,cv.width,cv.height);drawOutside(v);if(IMG['mig_glass.png'])ctx.drawImage(IMG['mig_glass.png'],centerX-140,290,280,280);ctx.drawImage(still,0,0);
   const faced=new Set();
   for(const d of LAYOUT_CONFIG.instruments){
     const key=d.facePng+d.xOffsetFromCenter+d.y;            // two entries may share one face
