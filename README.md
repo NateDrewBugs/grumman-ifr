@@ -21,6 +21,6 @@ The stall rattle is made from "Car rattle" by freesound_community on Pixabay (Pi
 
 The explosion sounds are "Bomb explosion" by wings_of_freedom and "Distant explosion" by freesound_community on Pixabay (Pixabay Content License). Trimmed and equalized. File: boom-1.js.
 
-"1972 MiG-21bis" by OUTPISTON, https://sketchfab.com/3d-models/1972-mig-21bis-0fdbda95ec1a4121863fff5065c2fc51, licensed CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/). Changes: drop tanks removed, triangles reduced, textures combined, landing gear and afterburner flame added in code, cockpit pictures rendered from the model. Files: rend/mig.json, rend/mig.webp, rend/mgpit.webp, rend/mg-*.webp. Those files stay under CC BY-NC-SA 4.0, non-commercial use only.
+"1972 MiG-21bis" by OUTPISTON, https://sketchfab.com/3d-models/1972-mig-21bis-0fdbda95ec1a4121863fff5065c2fc51, licensed CC BY-NC-SA 4.0 (https://creativecommons.org/licenses/by-nc-sa/4.0/). Changes: drop tanks removed, triangles reduced, textures combined, landing gear and afterburner flame added in code. Files: rend/mig.json, rend/mig.webp. Those files stay under CC BY-NC-SA 4.0, non-commercial use only.
 
 The gun sounds (gun-1.js) are cut and re-pitched from "Bomb explosion" by wings_of_freedom on Pixabay (Pixabay Content License).

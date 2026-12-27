@@ -15,4 +15,7 @@ for f in('pit1','pit2','pit3','snap-fl','snap-fr','snap-fl2','snap-fr2','snap-fl
     if os.path.exists(f'site/rend/{f}.webp'):os.remove(f'site/rend/{f}.webp')
 for f in('ifr.src.js','plane.src.js','mig.src.js','mkifr.py','deploy.py'):shutil.copy(f,'site/src/')
 
-for f in('mig.json','mig.webp','mgpit.webp',*[f'mg-{k}.webp' for k in('fl','l','bl','fr','r','br','flu','fru','blu','bru')]):shutil.copy('rend/'+f,'site/rend/')
+for f in('mig.json','mig.webp','mhpit.webp','lv-mgear.webp',*[f'mh-{k}.webp' for k in('fl','l','bl','fr','r','br','flu','fru','blu','bru')]):shutil.copy('rend/'+f,'site/rend/')
+
+import glob
+for f in glob.glob('site/rend/mg*'):os.remove(f)
