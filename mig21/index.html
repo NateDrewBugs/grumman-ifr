@@ -490,9 +490,9 @@ const LAYOUT_CONFIG={
    "id": "nosecone",
    "facePng": "mig_face_nosecone.png",
    "needlePng": "mig_needle_nosecone.png",
-   "xOffsetFromCenter": -306,
-   "y": 678,
-   "radius": 49,
+   "xOffsetFromCenter": -302.6,
+   "y": 689.5,
+   "radius": 51.7,
    "minVal": 0,
    "maxVal": 100,
    "unit": "%",
@@ -501,29 +501,11 @@ const LAYOUT_CONFIG={
    "scale": [
     [
      0.0,
-     10.0,
-     20.0,
-     30.0,
-     40.0,
-     50.0,
-     60.0,
-     70.0,
-     80.0,
-     90.0,
      100.0
     ],
     [
-     0.0,
-     0.095,
-     0.195,
-     0.296,
-     0.399,
-     0.499,
-     0.597,
-     0.695,
-     0.795,
-     0.899,
-     1.0
+     -0.5,
+     0.33333
     ]
    ],
    "note": "numerals x10%"
@@ -532,9 +514,9 @@ const LAYOUT_CONFIG={
    "id": "aru_arm",
    "facePng": "mig_face_aru_arm.png",
    "needlePng": "mig_needle_aru_arm.png",
-   "xOffsetFromCenter": -302,
-   "y": 809,
-   "radius": 46,
+   "xOffsetFromCenter": -302.6,
+   "y": 819.6,
+   "radius": 46.1,
    "minVal": 0,
    "maxVal": 1,
    "unit": "fraction",
@@ -546,8 +528,8 @@ const LAYOUT_CONFIG={
      1.0
     ],
     [
-     0.0,
-     1.0
+     -0.31111,
+     0.26667
     ]
    ],
    "note": "face marks speed x100 km/h and altitude km; Lua gives 0-1 only"
@@ -556,9 +538,9 @@ const LAYOUT_CONFIG={
    "id": "g_meter",
    "facePng": "mig_face_g_meter.png",
    "needlePng": "mig_needle_g_meter.png",
-   "xOffsetFromCenter": 312,
-   "y": 796,
-   "radius": 58,
+   "xOffsetFromCenter": 330.8,
+   "y": 830.6,
+   "radius": 59.6,
    "minVal": -5,
    "maxVal": 10,
    "unit": "g",
@@ -567,41 +549,11 @@ const LAYOUT_CONFIG={
    "scale": [
     [
      -5.0,
-     -4.0,
-     -3.0,
-     -2.0,
-     -1.0,
-     0.0,
-     1.0,
-     2.0,
-     3.0,
-     4.0,
-     5.0,
-     6.0,
-     7.0,
-     8.0,
-     9.0,
-     10.0,
-     10.02
+     10.0
     ],
     [
-     -0.394,
-     -0.309,
-     -0.238,
-     -0.16,
-     -0.081,
-     0.0,
-     0.088,
-     0.187,
-     0.29,
-     0.388,
-     0.492,
-     0.603,
-     0.702,
-     0.802,
-     0.902,
-     0.993,
-     1.0
+     -0.31111,
+     0.62222
     ]
    ],
    "note": "max hand arg 113, min hand arg 114"
@@ -610,9 +562,9 @@ const LAYOUT_CONFIG={
    "id": "aoa",
    "facePng": "mig_face_aoa.png",
    "needlePng": "mig_needle_aoa.png",
-   "xOffsetFromCenter": 444,
-   "y": 797,
-   "radius": 57,
+   "xOffsetFromCenter": 454.7,
+   "y": 829.1,
+   "radius": 59.6,
    "minVal": -10,
    "maxVal": 35,
    "unit": "deg",
@@ -621,27 +573,19 @@ const LAYOUT_CONFIG={
    "scale": [
     [
      -10.0,
-     -5.0,
      0.0,
-     5.0,
      10.0,
-     16.72,
      20.0,
-     25.0,
      30.0,
      35.0
     ],
     [
-     -0.3,
-     -0.14,
-     0.0,
-     0.153,
-     0.29,
-     0.43,
-     0.57,
-     0.707,
-     0.85,
-     1.0
+     -0.55556,
+     -0.40833,
+     -0.26667,
+     -0.13056,
+     0.00556,
+     0.075
     ]
    ]
   },
@@ -649,9 +593,9 @@ const LAYOUT_CONFIG={
    "id": "radar_warning",
    "facePng": "mig_face_radar_warning.png",
    "needlePng": "mig_needle_radar_warning.png",
-   "xOffsetFromCenter": 247,
-   "y": 675,
-   "radius": 49,
+   "xOffsetFromCenter": 254.0,
+   "y": 692.6,
+   "radius": 49.5,
    "minVal": 0,
    "maxVal": 1,
    "unit": "lamp",
@@ -680,114 +624,6 @@ const LAYOUT_CONFIG={
   }
  ],
  "switches": [
-  {
-   "id": "weapon_selector",
-   "assetPng": "mig_sw_weapon_selector.png",
-   "xOffsetFromCenter": -439,
-   "y": 755,
-   "width": 130,
-   "height": 110,
-   "minVal": 0,
-   "maxVal": 1,
-   "unit": "11 positions",
-   "arg": 235
-  },
-  {
-   "id": "weapon_air_ground",
-   "assetPng": "mig_sw_weapon_air_ground.png",
-   "xOffsetFromCenter": -582,
-   "y": 825,
-   "width": 26,
-   "height": 60,
-   "minVal": 0,
-   "maxVal": 1,
-   "unit": "2 positions",
-   "arg": 230
-  },
-  {
-   "id": "missile_ir_off_radar",
-   "assetPng": "mig_sw_missile_ir_off_radar.png",
-   "xOffsetFromCenter": -531,
-   "y": 825,
-   "width": 26,
-   "height": 60,
-   "minVal": 0,
-   "maxVal": 1,
-   "unit": "3 positions",
-   "arg": 231
-  },
-  {
-   "id": "gun_charge_1",
-   "assetPng": "mig_sw_gun_charge_1.png",
-   "xOffsetFromCenter": -490,
-   "y": 849,
-   "width": 30,
-   "height": 30,
-   "minVal": 0,
-   "maxVal": 1,
-   "unit": "button",
-   "arg": 232
-  },
-  {
-   "id": "gun_charge_2",
-   "assetPng": "mig_sw_gun_charge_2.png",
-   "xOffsetFromCenter": -437,
-   "y": 849,
-   "width": 30,
-   "height": 30,
-   "minVal": 0,
-   "maxVal": 1,
-   "unit": "button",
-   "arg": 233
-  },
-  {
-   "id": "gun_charge_3",
-   "assetPng": "mig_sw_gun_charge_3.png",
-   "xOffsetFromCenter": -385,
-   "y": 849,
-   "width": 30,
-   "height": 30,
-   "minVal": 0,
-   "maxVal": 1,
-   "unit": "button",
-   "arg": 234
-  },
-  {
-   "id": "nosecone_manual",
-   "assetPng": "mig_sw_nosecone_manual.png",
-   "xOffsetFromCenter": -380,
-   "y": 672,
-   "width": 22,
-   "height": 22,
-   "minVal": 0,
-   "maxVal": 1,
-   "unit": "knob",
-   "arg": 236
-  },
-  {
-   "id": "canopy_deice",
-   "assetPng": "mig_sw_canopy_deice.png",
-   "xOffsetFromCenter": -230,
-   "y": 750,
-   "width": 48,
-   "height": 48,
-   "minVal": 0,
-   "maxVal": 1,
-   "unit": "button",
-   "arg": 239
-  },
-  {
-   "id": "rsbn_mode",
-   "assetPng": "mig_sw_rsbn_mode.png",
-   "xOffsetFromCenter": -181,
-   "y": 839,
-   "width": 20,
-   "height": 46,
-   "minVal": 0,
-   "maxVal": 1,
-   "unit": "3 positions",
-   "arg": 240
-  },
   {
    "id": "sight_mode_auto",
    "assetPng": "mig_sw_sight_mode_auto.png",
@@ -823,36 +659,12 @@ const LAYOUT_CONFIG={
    "maxVal": 1,
    "unit": "2 positions",
    "arg": 243
-  },
-  {
-   "id": "rwr_volume",
-   "assetPng": "mig_sw_rwr_volume.png",
-   "xOffsetFromCenter": 342,
-   "y": 700,
-   "width": 44,
-   "height": 44,
-   "minVal": 0,
-   "maxVal": 1,
-   "unit": "knob",
-   "arg": 225
-  },
-  {
-   "id": "g_reset",
-   "assetPng": "mig_sw_g_reset.png",
-   "xOffsetFromCenter": 374,
-   "y": 852,
-   "width": 22,
-   "height": 22,
-   "minVal": 0,
-   "maxVal": 1,
-   "unit": "button",
-   "arg": 228
   }
  ]
 };
 
 // How far each dial turns: [angle at output 0, degrees for output 1], clockwise from the top. The faces are lettered from these same numbers.
-const DIAL={"airspeed": [0, 720], "altimeter": [0, 360], "radar_altimeter": [0, 360], "climb_turn": [0, 360], "mach_tas": [0, 360], "rpm": [0, 360], "exhaust_temp": [0, 360], "fuel": [0, 360], "hydraulic_primary": [0, 360], "hydraulic_booster": [0, 360], "nosecone": [180, 300], "aru_arm": [-125, 250], "g_meter": [0, 226], "aoa": [210, 176], "course": [0, 360], "voltmeter": [0, 360]};
+const DIAL={"airspeed": [0, 720], "altimeter": [0, 360], "radar_altimeter": [0, 360], "climb_turn": [0, 360], "mach_tas": [0, 360], "rpm": [0, 360], "exhaust_temp": [0, 360], "fuel": [0, 360], "hydraulic_primary": [0, 360], "hydraulic_booster": [0, 360], "nosecone": [0, 360], "aru_arm": [0, 360], "g_meter": [0, 360], "aoa": [0, 360], "course": [0, 360], "voltmeter": [0, 360]};
 
 // Second hands that LAYOUT_CONFIG names only in its notes. Scales from mainpanel_init.lua.
 const LAYERS={
@@ -955,7 +767,7 @@ const SHOW={
 function drawDrum(d,v){ // pitch drum, clipped to the dial, seen through the window in the face
   const im=IMG[d.needlePng[0]],x=centerX+d.xOffsetFromCenter,deg=mapScaleValue(v.pitch,d.scale)*90;
   ctx.save();ctx.beginPath();ctx.arc(x,d.y,d.radius*.85,0,TAU);ctx.clip();
-  if(im){const k=DRUM_PX_PER_DEG/13.8;ctx.drawImage(im,x-im.width*k/2,d.y-im.height*k/2+deg*DRUM_PX_PER_DEG,im.width*k,im.height*k)}
+  if(im){const k=DRUM_PX_PER_DEG/14;ctx.drawImage(im,x-im.width*k/2,d.y-im.height*k/2+deg*DRUM_PX_PER_DEG,im.width*k,im.height*k)}
   else{ctx.strokeStyle='#8fb3b1';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x-d.radius,d.y+deg*DRUM_PX_PER_DEG);ctx.lineTo(x+d.radius,d.y+deg*DRUM_PX_PER_DEG);ctx.stroke()}
   ctx.restore();
 }
