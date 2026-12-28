@@ -14,11 +14,11 @@ shutil.copy('render_art.py','site/src/');shutil.copy('rend/a7.json','site/rend/'
 for f in('cvn.json','cvn.webp','pit4.webp','lv-hook.webp','lv-gear.webp',*[f'snap-{k}.webp' for k in('fl3','l','bl','fr3','r','br','flu2','fru2','blu','bru')]):shutil.copy('rend/'+f,'site/rend/')
 for f in('pit1','pit2','pit3','snap-fl','snap-fr','snap-fl2','snap-fr2','snap-flu','snap-fru'):
     if os.path.exists(f'site/rend/{f}.webp'):os.remove(f'site/rend/{f}.webp')
-for f in('ifr.src.js','plane.src.js','mig.src.js','mkifr.py','deploy.py'):shutil.copy(f,'site/src/')
+for f in('ifr.src.js','plane.src.js','mig.src.js','mkifr.py','deploy.py','mnart.py','mnart.js'):shutil.copy(f,'site/src/')
 
-for q in [*glob.glob('site/rend/mi-*'),'site/rend/mipit.webp','site/rend/lv-mgr2.webp']:
+for q in [*glob.glob('site/rend/mi-*'),'site/rend/mipit.webp','site/rend/lv-mgr2.webp','site/rend/mjpit.webp']:
     if os.path.exists(q):os.remove(q)
-for f in('mig.json','mig.webp','mjpit.webp','lv-mgr3.webp',*[f'mj-{k}.webp' for k in('fl','l','bl','fr','r','br','flu','fru','blu','bru')]):shutil.copy('rend/'+f,'site/rend/')
+for f in('mig.json','mig.webp','mnpit.webp','mn-kit.webp','mn-glass.webp','mn-scale.webp','mn-grid.webp','lv-mgr3.webp',*[f'mj-{k}.webp' for k in('fl','l','bl','fr','r','br','flu','fru','blu','bru')]):shutil.copy('rend/'+f,'site/rend/')
 
 import glob
 for f in glob.glob('site/rend/mg*'):os.remove(f)
