@@ -53,8 +53,8 @@ for n,im,*u in S:
     if x+im.width+2>WW:x=0;y+=H+2;H=0
     pos.append((im,x,y));M[n]=[x,y,im.width,im.height]+[round(float(v),2) for v in u];x+=im.width+2;H=max(H,im.height)
 sh=Image.new('RGBA',(WW,y+H));[sh.paste(im,(a,b)) for im,a,b in pos]
-sh.save('rend/mn-kit.webp',quality=88,alpha_quality=92,method=6);base.save('rend/mnpit.webp',quality=80,alpha_quality=90,method=6)
+sh.save('rend/mn-kit2.webp',quality=88,alpha_quality=92,method=6);base.save('rend/mnpit.webp',quality=80,alpha_quality=90,method=6)
 g=o(A+'mig_glass.png').resize((560,560),3);g.save('rend/mn-glass.webp',quality=86,method=6);q=np.array(g).astype(np.float32);y=np.clip((q[...,:2].min(2)-q[...,2]-50)/60,0,1);q[...,3]*=y;q[...,:3]=[255,196,70];Image.fromarray(q.astype(np.uint8)).save('rend/mn-grid.webp',quality=88,method=6);o(A+'mig_sight_scale.png').resize((360,160),3).save('rend/mn-scale.webp',quality=88,method=6)
 R['_nb']={'x':-232,'y':655,'w':60};R['_eb']={'x':-419,'y':676,'w':64}
 js='const MD='+json.dumps(R,separators=(',',':'),ensure_ascii=False)+',MA='+json.dumps(M,separators=(',',':'))+';'
-open('mnart.js','w').write(js);print(sh.size,len(js),[__import__('os').path.getsize(f'rend/{n}.webp')//1024 for n in('mnpit','mn-kit','mn-glass','mn-scale')])
+open('mnart.js','w').write(js);print(sh.size,len(js),[__import__('os').path.getsize(f'rend/{n}.webp')//1024 for n in('mnpit','mn-kit2','mn-glass','mn-scale')])
