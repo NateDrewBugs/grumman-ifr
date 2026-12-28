@@ -771,7 +771,21 @@ function drawDrum(d,v){ // pitch drum, clipped to the dial, seen through the win
   else{ctx.strokeStyle='#8fb3b1';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x-d.radius,d.y+deg*DRUM_PX_PER_DEG);ctx.lineTo(x+d.radius,d.y+deg*DRUM_PX_PER_DEG);ctx.stroke()}
   ctx.restore();
 }
-const opt={sweep:true,center:false,demo:false};
+// Stall warning: the two red lamps on the windscreen posts flash together from 28 degrees on the angle-of-attack gauge, where its red sector begins.
+const STALL_AOA=28,STALL_LENS=[1196,466.5,42,23]; // left lamp: middle x, middle y, width, height; the right one is its mirror image
+let stallOn=false;
+function drawStallLamps(v,t){
+  stallOn=v.aoa>=STALL_AOA-(stallOn?.5:0);               // half a degree of slack so they do not flicker on the line
+  if(!(stallOn&&(t/210|0)%2===0)&&!opt.lamps)return;
+  const[x,y,w,h]=STALL_LENS;ctx.save();
+  for(const cx of[x,2*centerX-x]){
+    const f=ctx.createRadialGradient(cx,y,1,cx,y,w*.62);f.addColorStop(0,'#ffd9c2');f.addColorStop(.28,'#ff5a3c');f.addColorStop(.75,'#f01408');f.addColorStop(1,'#b80a04');
+    ctx.globalCompositeOperation='source-over';ctx.fillStyle=f;ctx.beginPath();ctx.roundRect?ctx.roundRect(cx-w/2,y-h/2,w,h,2.5):ctx.rect(cx-w/2,y-h/2,w,h);ctx.fill();
+    ctx.globalCompositeOperation='lighter';const g=ctx.createRadialGradient(cx,y,4,cx,y,58);g.addColorStop(0,'rgba(255,60,30,.55)');g.addColorStop(.45,'rgba(255,30,12,.18)');g.addColorStop(1,'rgba(255,20,8,0)');ctx.fillStyle=g;ctx.fillRect(cx-58,y-58,116,116);
+  }
+  ctx.restore();
+}
+const opt={lamps:false,sweep:true,center:false,demo:false};
 function draw(t){
   const v=shown;ctx.clearRect(0,0,cv.width,cv.height);drawOutside(v);if(IMG['mig_glass.png'])ctx.drawImage(IMG['mig_glass.png'],centerX-140,290,280,280);ctx.drawImage(still,0,0);
   const faced=new Set();
@@ -782,24 +796,25 @@ function draw(t){
     SHOW[d.id]?.(d,v,t);
   }
   ctx.drawImage(caps,0,0);
+  drawStallLamps(v,t);
   if(opt.center){ctx.strokeStyle='#ffd24a';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(centerX,0);ctx.lineTo(centerX,cv.height);ctx.stroke()}
 }
 
 // ---------- test drawer ----------
-const SL=[['Main',[['airspeed','Airspeed',0,2000,5,'km/h'],['altitude','Altitude',0,30000,10,'m'],['pitch','Pitch',-90,90,1,'°'],['bank','Bank',-180,180,1,'°'],['heading','Heading',0,359,1,'°'],['rpm','RPM',0,110,.5,'%'],['egt','Exhaust temperature',300,900,5,'°C'],['fuel','Fuel',0,6000,20,'L'],['g','G load',-5,10,.1,'g'],['aoa','Angle of attack',-10,35,.5,'°']]],
+const SL=[['Main',[['airspeed','Airspeed',0,2000,5,'km/h'],['altitude','Altitude',0,30000,10,'m'],['pitch','Pitch',-90,90,1,'°'],['bank','Bank',-180,180,1,'°'],['heading','Heading',0,359,1,'°'],['rpm','RPM',0,110,.5,'%'],['egt','Exhaust temperature',300,900,5,'°C'],['fuel','Fuel',0,6000,20,'L'],['g','G load',-5,10,.1,'g'],['aoa','Angle of attack (stall lights from 28)',-10,35,.5,'°']]],
 ['Other needles',[['vspeed','Climb rate',-400,400,1,'m/s'],['radalt','Radar altitude',0,600,1,'m'],['mach','Mach',.6,3,.01,'M'],['tas','True airspeed',600,3000,10,'km/h'],['turn','Turn rate',-2.5,2.5,.1,'°/s'],['slip','Slip ball',-1,1,.05,''],['course','Set course',0,359,1,'°'],['ark','Radio compass',0,359,1,'°'],['hydPrimary','Main hydraulics',0,300,5,'kg/cm²'],['hydBooster','Booster hydraulics',0,300,5,'kg/cm²'],['nosecone','Nosecone',0,100,1,'%'],['aru','ARU arm',0,1,.01,''],['rwr','Radar warning sector',0,4,1,'']]]];
 const drawer=document.getElementById('drawer'),tog=document.getElementById('tog'),IN={};
 function show(k){const[inp,out,u]=IN[k];inp.value=S[k];out.textContent=(+inp.value)+(u?' '+u:'')}
 for(const[title,list]of SL){
   const h=document.createElement('h2');h.textContent=title;drawer.append(h);
-  if(title==='Main'){const r=document.createElement('div');r.className='row';r.innerHTML='<button id="demo">Run all needles</button><button id="reset">Reset</button><label><input type="checkbox" id="cl">Centerline</label><label><input type="checkbox" id="sw" checked>Radar sweep</label>';drawer.append(r)}
+  if(title==='Main'){const r=document.createElement('div');r.className='row';r.innerHTML='<button id="demo">Run all needles</button><button id="reset">Reset</button><label><input type="checkbox" id="cl">Centerline</label><label><input type="checkbox" id="sw" checked>Radar sweep</label><label><input type="checkbox" id="lt">Stall light test</label>';drawer.append(r)}
   for(const[k,l,a,b,st,u]of list){const w=document.createElement('label'),n=document.createElement('span'),o=document.createElement('output'),i=document.createElement('input');w.className='s';n.textContent=l;Object.assign(i,{type:'range',min:a,max:b,step:st,id:'in-'+k});i.setAttribute('aria-label',l);w.append(n,o,i);drawer.append(w);IN[k]=[i,o,u,a,b];i.addEventListener('input',()=>{S[k]=+i.value;opt.demo=false;show(k)});show(k)}
 }
 const $=id=>document.getElementById(id);
 tog.onclick=()=>{const o=drawer.classList.toggle('open');document.body.classList.toggle('open',o);tog.setAttribute('aria-expanded',o);tog.textContent=o?'Close':'Test sliders'};
 $('demo').onclick=()=>{opt.demo=!opt.demo;$('demo').textContent=opt.demo?'Stop':'Run all needles'};
 $('reset').onclick=()=>{opt.demo=false;$('demo').textContent='Run all needles';Object.assign(S,START);peak.max=peak.min=START.g;for(const k in IN)show(k)};
-$('cl').onchange=e=>opt.center=e.target.checked;$('sw').onchange=e=>opt.sweep=e.target.checked;
+$('cl').onchange=e=>opt.center=e.target.checked;$('sw').onchange=e=>opt.sweep=e.target.checked;$('lt').onchange=e=>opt.lamps=e.target.checked;
 
 function frame(t){
   if(opt.demo){let i=0;for(const k in IN){const[, , ,a,b]=IN[k],p=(1-Math.cos(t/1000*(.35+.03*(i++%7))))/2;S[k]=k==='rwr'?Math.floor(p*4.99):a+(b-a)*p;show(k)}}
