@@ -18,7 +18,7 @@ for f in('ifr.src.js','plane.src.js','mig.src.js','msys.src.js','mkifr.py','depl
 
 for q in [*glob.glob('site/rend/mi-*'),'site/rend/mipit.webp','site/rend/lv-mgr2.webp','site/rend/mjpit.webp','site/rend/lv-mgr3.webp','site/rend/mn-kit.webp','site/rend/mn-kit2.webp','site/rend/mnpit.webp',*glob.glob('site/rend/mt-*'),*glob.glob('site/rend/mj-*'),*glob.glob('site/rend/ms-*')]:
     if os.path.exists(q):os.remove(q)
-for f in('mig.json','mig.webp','mnpit2.webp','mn-kit3.webp','mn-glass.webp','mn-scale.webp','mn-grid.webp','mig-gear.json',*[f'mu-{k}.webp' for k in('fl','l','bl','fr','r','br','flu','fru','blu','bru')],*[__import__('os').path.basename(f) for f in glob.glob('rend/mv-*.webp')]):shutil.copy('rend/'+f,'site/rend/')
+for f in('mig.json','mig.webp','mnpit2.webp','mn-kit3.webp','mn-glass.webp','mn-scale.webp','mn-grid.webp','mig-gear.json',*[f'mu-{k}.webp' for k in('fl','l','bl','fr','r','br','flu','fru','blu','bru','pl','pr','pa')],*[__import__('os').path.basename(f) for f in glob.glob('rend/mv-*.webp')]):shutil.copy('rend/'+f,'site/rend/')
 
 import glob
 for f in glob.glob('site/rend/mg*'):os.remove(f)
