@@ -34,6 +34,7 @@ src=np.array(base).astype(np.float32);C={'r':(255,74,40),'g':(70,255,96),'y':(25
 qa=lambda x0,x1,l0,l1,r0,r1,n,i:[(1990+x/4,1180+y/4) for x,y in((x0,l0+(l1-l0)*i/n),(x1,r0+(r1-r0)*i/n),(x1,r0+(r1-r0)*(i+1)/n),(x0,l0+(l1-l0)*(i+1)/n))]
 qb=lambda*p:[(630+(x-690)/3.882,1180+y/3.882) for x,y in p]
 W={'genD':('r',qa(117,296,140,578,228,668,5,2)),'ab1':('g',qa(117,296,140,578,228,668,5,1)),'fire':('r',qa(117,296,140,578,228,668,5,3)),'hydB':('y',qa(117,296,140,578,228,668,5,4)),'tank':('r',qa(308,500,233,672,322,778,5,0)),'ab2':('g',qa(308,500,233,672,322,778,5,1)),'genA':('r',qa(308,500,233,672,322,778,5,2)),'hydM':('y',qa(308,500,233,672,322,778,5,4)),'f450':('r',qa(125,293,727,1040,812,1130,4,2)),
+ 'ign':('r',qa(117,296,140,578,228,668,5,0)),'noz':('g',qa(308,500,233,672,322,778,5,3)),'vent':('g',qa(125,293,727,1040,812,1130,4,0)),'g1':('g',qa(125,293,727,1040,812,1130,4,1)),'g3':('g',qa(125,293,727,1040,812,1130,4,3)),
  'gear':('r',qb((820,918),(1000,814),(1000,898),(820,1004))),'flap':('g',qb((1258,628),(1416,526),(1416,602),(1258,698))),'brk':('g',qb((1258,712),(1416,616),(1416,688),(1258,782)))}
 for i,(x,y) in enumerate(((1047,780),(1133,692),(1217,658))):W[f'u{i}']=('r',qb((x-16,y-10),(x+16,y-24),(x+16,y+10),(x-16,y+24)))
 for i,(x,y) in enumerate(((1045,848),(1133,757),(1217,725))):W[f'd{i}']=('g',qb((x-12,y-14),(x+12,y-24),(x+12,y+14),(x-12,y+24)))
@@ -47,14 +48,22 @@ for n,(c,q) in W.items():
 for n,x,y,r in(('oil',1740+(1788-1554)/3.886,1020+238/3.882,12),('low',862.5,971,10)):
     x0,y0=int(x-34),int(y-34);yy,xx=np.mgrid[0:68,0:68];rr=np.hypot(xx+x0+.5-x,yy+y0+.5-y);m=np.clip(r-rr+.5,0,1).astype(np.float32);q=np.array(C['r'],np.float32);v=np.exp(-(rr/r)**2*1.6)[...,None];gl=np.exp(-(rr/16.)**2)*.6
     S.append(('L_'+n,Image.fromarray(np.dstack([(q*(1-v*.6)+255*v*.6),np.maximum(m,gl)*255]).clip(0,255).astype(np.uint8)),x0-1420,y0-230,68,68))
+# the four windows beside the scope, lettered here because the picture is too small to carry them
+from PIL import ImageDraw,ImageFont
+for i,(n,c,T) in enumerate((('mark','r',('МАРКЕР',)),('cone','g',('КОНУС','ВЫПУЩЕН')),('stab','g',('СТАБИЛ.','НА ПОСАД.')),('trim','g',('ТРИММ.','НЕЙТР.')))):
+    x0,y0,w,h,Z=1787.6,1221.2+i*22.35,38.6,19.4,8;im=Image.new('L',(int((w+28)*Z),int((h+28)*Z)));d=ImageDraw.Draw(im);f=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSansCondensed-Bold.ttf',int(6.9*Z))
+    for j,t in enumerate(T):
+        b=d.textbbox((0,0),t,font=f);q=min(1,(w-3)*Z/(b[2]-b[0]));fo=ImageFont.truetype(f.path,int(6.9*Z*q));d.text(((w/2+14)*Z,(14+h/2+(j-(len(T)-1)/2)*8.2)*Z),t,255,font=fo,anchor='mm')
+    m=np.zeros((int(h+28),int(w+28)),np.float32);m[14:14+int(h),14:14+int(w)]=1;v=np.array(im.resize((m.shape[1],m.shape[0]),Image.LANCZOS)).astype(np.float32)[...,None]/255;q=np.array(C[c],np.float32);gl=cv2.GaussianBlur(m,(0,0),4.5)*.5
+    col=((q*.20)*(1-v)+(q*.6+255*.4)*v)*m[...,None]+q*(1-m[...,None]);S.append(('L_'+n,Image.fromarray(np.dstack([col,np.maximum(m,gl)*255]).clip(0,255).astype(np.uint8)),x0-14-1420,y0-14-230,m.shape[1],m.shape[0]))
 # shelf packing
 S.sort(key=lambda s:-s[1].height);WW=1600;x=y=H=0;M={};pos=[]
 for n,im,*u in S:
     if x+im.width+2>WW:x=0;y+=H+2;H=0
     pos.append((im,x,y));M[n]=[x,y,im.width,im.height]+[round(float(v),2) for v in u];x+=im.width+2;H=max(H,im.height)
 sh=Image.new('RGBA',(WW,y+H));[sh.paste(im,(a,b)) for im,a,b in pos]
-sh.save('rend/mn-kit2.webp',quality=88,alpha_quality=92,method=6);base.save('rend/mnpit.webp',quality=80,alpha_quality=90,method=6)
-g=o(A+'mig_glass.png').resize((560,560),3);g.save('rend/mn-glass.webp',quality=86,method=6);q=np.array(g).astype(np.float32);y=np.clip((q[...,:2].min(2)-q[...,2]-50)/60,0,1);q[...,3]*=y;q[...,:3]=[255,196,70];Image.fromarray(q.astype(np.uint8)).save('rend/mn-grid.webp',quality=88,method=6);o(A+'mig_sight_scale.png').resize((360,160),3).save('rend/mn-scale.webp',quality=88,method=6)
-R['_nb']={'x':-232,'y':655,'w':60};R['_eb']={'x':-419,'y':676,'w':64}
+sh.save('rend/mn-kit3.webp',quality=88,alpha_quality=92,method=6);base.save('/tmp/rk/new-mnpit.webp',quality=80,alpha_quality=90,method=6)
+g=o(A+'mig_glass.png').resize((560,560),3);g.save('/tmp/rk/x-glass.webp',quality=86,method=6);q=np.array(g).astype(np.float32);y=np.clip((q[...,:2].min(2)-q[...,2]-50)/60,0,1);q[...,3]*=y;q[...,:3]=[255,196,70];Image.fromarray(q.astype(np.uint8)).save('/tmp/rk/x-grid.webp',quality=88,method=6);o(A+'mig_sight_scale.png').resize((360,160),3).save('/tmp/rk/x-scale.webp',quality=88,method=6)
+R['_nb']={'x':-232,'y':655,'w':60};R['_eb']={'x':-419,'y':676,'w':64};R['_so']={'x':-193,'y':741,'w':44};R['_rd']={'x':-591,'y':541,'w':20};R['_zx']={'x':-80,'y':388,'w':10}
 js='const MD='+json.dumps(R,separators=(',',':'),ensure_ascii=False)+',MA='+json.dumps(M,separators=(',',':'))+';'
-open('mnart.js','w').write(js);print(sh.size,len(js),[__import__('os').path.getsize(f'rend/{n}.webp')//1024 for n in('mnpit','mn-kit2','mn-glass','mn-scale')])
+open('mnart.js','w').write(js);print(sh.size,len(js),__import__('os').path.getsize('rend/mn-kit3.webp')//1024)
