@@ -6,7 +6,8 @@ h=open(P+'app/index.html').read();i=h.index('LAYOUT_CONFIG={');L=json.loads(h[i+
 o=lambda n:Image.open(n).convert('RGBA')
 def cockpit(eq):
     c=Image.new('RGBA',Z);t=o(A+'mig_tub_left.png');c.alpha_composite(t);c.alpha_composite(t.transpose(0),(1420,0));c.alpha_composite(o(eq))
-    for s in reversed(L['switches']):q=o(A+s['assetPng']).resize((round(s['width']),round(s['height'])),3);c.alpha_composite(q,(round(1420+s['xOffsetFromCenter']-s['width']/2),round(s['y']-s['height']/2)))
+    for s in reversed(L['switches']):
+        q=o(A+s['assetPng']).resize((round(s['width']),round(s['height'])),3);c.alpha_composite(q,(round(1420+s['xOffsetFromCenter']-s['width']/2),round(s['y']-s['height']/2)))
     return c
 up,dn=cockpit(P+'raw/eq_up.png'),cockpit(P+'raw/eq_dn.png')
 a,b=(np.array(x).astype(int) for x in(up,dn));w=np.zeros((1600,2840),bool);w[1180:1320,700:845]=1
@@ -26,6 +27,7 @@ for d in L['instruments']:
     if d['id']=='attitude_pitch':q=o(A+d['needlePng'][0] if isinstance(d['needlePng'],list) else A+d['needlePng']);u=2.9/14;add('drum',q,-q.width*u/2,-q.height*u/2,q.width*u,q.height*u);continue
     for n in dict.fromkeys(([d['needlePng']] if isinstance(d['needlePng'],str) else d['needlePng'])+EX.get(d['id'],[])):
         if n and n[4:-4] not in[s[0] for s in S]:add(n[4:-4],o(A+n),-r,-r,2*r,2*r)
+n0,n1=cockpit(P+'raw/eq_nb0.png'),cockpit(P+'raw/eq_nb1.png');NG=[1122,822,1268,968];[S.append((k,im.crop(NG),NG[0]-1420,NG[1]-230,NG[2]-NG[0],NG[3]-NG[1])) for k,im in(('nb0',n0),('nb1',n1))]
 for n,im in(('gear_up',up),('gear_dn',dn)):S.append((n,im.crop(G),G[0]-1420,G[1]-230,G[2]-G[0],G[3]-G[1]))
 # lamps, lit from the same picture: the lettering glows and the window behind it takes a little of the color
 src=np.array(base).astype(np.float32);C={'r':(255,74,40),'g':(70,255,96),'y':(255,190,50)}
@@ -53,5 +55,6 @@ for n,im,*u in S:
 sh=Image.new('RGBA',(WW,y+H));[sh.paste(im,(a,b)) for im,a,b in pos]
 sh.save('rend/mn-kit.webp',quality=88,alpha_quality=92,method=6);base.save('rend/mnpit.webp',quality=80,alpha_quality=90,method=6)
 g=o(A+'mig_glass.png').resize((560,560),3);g.save('rend/mn-glass.webp',quality=86,method=6);q=np.array(g).astype(np.float32);y=np.clip((q[...,:2].min(2)-q[...,2]-50)/60,0,1);q[...,3]*=y;q[...,:3]=[255,196,70];Image.fromarray(q.astype(np.uint8)).save('rend/mn-grid.webp',quality=88,method=6);o(A+'mig_sight_scale.png').resize((360,160),3).save('rend/mn-scale.webp',quality=88,method=6)
+R['_nb']={'x':-232,'y':655,'w':60};R['_eb']={'x':-419,'y':676,'w':64}
 js='const MD='+json.dumps(R,separators=(',',':'),ensure_ascii=False)+',MA='+json.dumps(M,separators=(',',':'))+';'
 open('mnart.js','w').write(js);print(sh.size,len(js),[__import__('os').path.getsize(f'rend/{n}.webp')//1024 for n in('mnpit','mn-kit','mn-glass','mn-scale')])
