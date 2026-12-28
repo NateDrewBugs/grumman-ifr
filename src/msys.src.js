@@ -114,6 +114,16 @@ const syRad=s=>s&&AC.y.ron&&s.f>0&&Math.abs(s.az)<30&&s.el>-3&&s.el<19&&s.r<9840
 const syDot=(g,x,y,r,c)=>mWr(g,x,y,()=>{const p=mPj(),s=p.s,X=p.X(x),Y=p.Y(y),q=r*s,f=g.createRadialGradient(X,Y,q*.1,X,Y,q*2.6),[a,b]={r:['255,70,40','#ffd6c8'],g:['60,255,90','#e2ffe4'],y:['255,205,90','#fff6d8']}[c];f.addColorStop(0,b);f.addColorStop(.22,`rgba(${a},1)`);f.addColorStop(.38,`rgba(${a},.75)`);f.addColorStop(.5,`rgba(${a},.25)`);f.addColorStop(1,`rgba(${a},0)`);g.save();g.fillStyle=f;g.fillRect(X-q*2.6,Y-q*2.6,q*5.2,q*5.2);g.restore()});
 const syDots=g=>{const y=AC.y,l=syLit(),d=MD.radar_warning;if((y.so||y.tst)&&y.V>14&&(y.tst||(performance.now()/260|0)%2))syDot(g,MD._so.x,MD._so.y,10,'r');if(l.rdy)syDot(g,MD._rd.x,MD._rd.y,9,'g');const s=dfSee();if(y.sig&&(syRad(s)&&DF.b&&!DF.b.dead||y.tst))syDot(g,MD._zx.x,MD._zx.y,5,'g');
 if(y.spo&&y.lv){const b=DF.b,on=s&&b&&!b.dead&&b.at<35&&s.r<98400&&Math.abs(s.el)<45;for(const[i,x]of[[0,-1],[1,1]])for(const[j,z]of[[0,-1],[1,1]])if(y.tst||on&&(s.az<0)==(x<0)&&(Math.abs(s.az)>90)==(z>0))syDot(g,d.x+x*29.5,d.y+z*18.3,4,'y')}};
+// ---------- the switches on the side panels ----------
+// Every view is a picture of the same cockpit with its switches set for flight. MV says where each one is, and which piece of the sheet shows it in its other position.
+/*MVIEW*/
+const syHas=k=>!!MV[k]&&Object.keys(MV[k].m).length>0,syPos=k=>{const y=AC.y;if(k=='gh')return AC.gear?0:y.ghn?2:1;if(k=='rad')return[1,2,0][y.rad];if(k=='emg')return y.emd?1:0;if(k=='fir')return y.cov.fir||y.bot?1:0;const o=SY.find(o=>o.k==k);return!!y[k]!=!!o.d?1:0};
+const syPat=(g,vk,X,Y,s,lit)=>{const M=MV[vk],i=syHas(vk)&&jArt('mv-'+vk);if(!i||!AC.y)return;for(const k in M.m){let on;if(k.startsWith('L_'))on=lit&&lit[k.slice(2)];else if(lit)continue;else{const b=k.replace(/2$/,''),two=k!=b&&M.t[b];if(!two&&/2$/.test(k)||k==b)on=syPos(k)==1;else on=syPos(b)==2}if(!on)continue;const[u,v,w,h,x,y]=M.m[k];g.drawImage(i,u,v,w,h,X+x*s,Y+y*s,w*s,h*s)}};
+// touching one: the nearest switch to the finger, within reach of a fingertip
+const syTap=(cx,cy)=>{if(!isM()||!AC.y||RP.on||AC.boom||AC.end||I.classList.contains('msv'))return;const sd=jSn(),vk=sd?EX.sk:'fw',M=MV[vk];if(!M||!sd&&(EX.on||cpk.s<.4))return;let X,Y,s;if(sd){const V=jSv(innerWidth,VH());s=V.k;X=V.ox;Y=V.oy}else{s=cpk.s;X=cpk.X(-1420);Y=cpk.Y(-230)}
+let b=null,d=26;for(const k in M.t){if(!M.m[k]&&!/^(stt|stp|lmp\d)$/.test(k))continue;const[x,y]=M.t[k],e=Math.hypot(X+x*s-cx,Y+y*s-cy)/(/^(gh|emg|fir)$/.test(k)?1.4:1);if(e<d){d=e;b=k}}if(!b)return;
+if(b=='gh')return jGear();if(b.startsWith('lmp')){AC.y.tst=1;V3.fg='';say('Lamp test.',2);const y=AC.y;return setTimeout(()=>{y.tst=0;V3.fg=''},1800)}
+const o=SY.find(o=>o.k==b),y=AC.y,n=AC.note,c0=y.cov[b];syFlip(o,1);if(AC.note==n||!(AC.nt>AC.t)){if('gx'.includes(o.y)&&y.cov[b]&&!c0&&!y[b])say(`${o.n}. Tap again to use it.`,4);else{const v=syVal(o);say(o.n+(v?', '+v.toLowerCase():'')+'.',3)}}};
 // working a switch
 const syFlip=(o,v)=>{const y=AC.y,k=o.k;if(!y||RP.on||AC.boom)return;const T=(t,s=6)=>say(t,s);
 if('gx'.includes(o.y)&&!y.cov[k]&&!y[k]){y.cov[k]=1;return syDraw(1)}
@@ -122,7 +132,7 @@ else if(o.y=='r')y[k]=(y[k]+1)%3;
 else if(o.y=='s'){if(k=='ck'){if(y.cna)return T('Set КОНУС АВТОМАТ off first.');y.ck=cl(y.ck+v*5,0,100)}else{if(y.ara)return T('Set АРУ АВТОМАТ off first.');y.ak=cl(y.ak+v*.1,0,1)}}
 else if(k=='sor')y.so=0;else if(k=='stt')jGo();else if(k=='stp'){if(AC.eng===false)T('The engine is already stopped.');else{syFO('');AC.thr=0;y.fo=y.f.fire?0:1;T(AC.gnd?'Engine shut down.':'Engine shut down. Hold 270 kt in the glide.')}y.cov.stp=0}
 else if(k=='fir'){if(y.bot)T('The bottle is empty.');else{y.bot=1;if(!y.f.fire)T('Fire bottle used.');else if(AC.eng!==false){T('The bottle went off with the engine still running. Shut it down.',8)}}}
-else if(k=='nos'){y.nos=1;T('Nose leg released.')}else if(k=='emg'){if(AC.gp>.99)T('The gear is already down.');else if(AC.gear||!y.ghn)T('Set the gear handle to neutral first.');else if(!y.nos)T('Release the nose leg first, or it will stay up.');else if(AC.ias>324)T('Slow below 324 kt first.');else if(AC.pe<40)T('The spare air bottle is empty.');else{y.emg=1;AC.pe-=45;T('Emergency air is pushing the gear down.')}}
+else if(k=='nos'){y.nos=1;T('Nose leg released.')}else if(k=='emg'){if(AC.gp>.99)T('The gear is already down.');else if(AC.gear||!y.ghn)T('Set the gear handle to neutral first.');else if(!y.nos)T('Release the nose leg first, or it will stay up.');else if(AC.ias>324)T('Slow below 324 kt first.');else if(AC.pe<40)T('The spare air bottle is empty.');else{y.emg=y.emd=1;AC.pe-=45;T('Emergency air is pushing the gear down.')}}
 else if(k[0]=='c'){if(!y.lv||!y.gun)return T('Switch the gun on first.');if(y.u[k])return T('That charge has been used.');y.u[k]=1;y.ld=1;y.jm=0;T('Gun loaded.')}
 V3.fg='';ctl();syDraw(1)};
 // before the start button does anything, everything it needs has to be on
