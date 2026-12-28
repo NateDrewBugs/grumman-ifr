@@ -673,7 +673,7 @@ const LAYERS={
   turn:[[-2.54,2.54],[-1,1]]
 };
 const DRUM_PX_PER_DEG=2.9;                       // canvas pixels per degree of pitch
-const EXTRA_ART=['mig_tub_left.png','mig_equipment.png','mig_glass.png','mig_needle_clock_hour.png','mig_needle_tas.png','mig_needle_rpm2.png','mig_needle_g_max.png','mig_needle_g_min.png','mig_needle_turn.png','mig_ball_slip.png','mig_adi_bars.png','mig_hsi_bars.png','mig_fuel_hub.png'];
+const EXTRA_ART=['mig_tub_left.png','mig_equipment.png','mig_glass.png','mig_sight_scale.png','mig_needle_clock_hour.png','mig_needle_tas.png','mig_needle_rpm2.png','mig_needle_g_max.png','mig_needle_g_min.png','mig_needle_turn.png','mig_ball_slip.png','mig_adi_bars.png','mig_hsi_bars.png','mig_fuel_hub.png'];
 
 // Straight-line interpolation between the given pairs, held at both ends.
 function mapScaleValue(val,scaleArray){
@@ -787,7 +787,8 @@ function drawStallLamps(v,t){
 }
 const opt={lamps:false,sweep:true,center:false,demo:false};
 function draw(t){
-  const v=shown;ctx.clearRect(0,0,cv.width,cv.height);drawOutside(v);if(IMG['mig_glass.png'])ctx.drawImage(IMG['mig_glass.png'],centerX-140,290,280,280);ctx.drawImage(still,0,0);
+  const v=shown;ctx.clearRect(0,0,cv.width,cv.height);drawOutside(v);if(IMG['mig_glass.png'])ctx.drawImage(IMG['mig_glass.png'],centerX-140,290,280,280);ctx.drawImage(still,0,0);if(IMG['mig_sight_scale.png'])ctx.drawImage(IMG['mig_sight_scale.png'],1330,530,180,80); // clear range scale: you see outside through it
+ 
   const faced=new Set();
   for(const d of LAYOUT_CONFIG.instruments){
     const key=d.facePng+d.xOffsetFromCenter+d.y;            // two entries may share one face
