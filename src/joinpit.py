@@ -23,6 +23,10 @@ def bare(im): # drop the painted arch and carry the top of the windscreen frame 
     k=k.astype(np.float32)/255;X=np.arange(2840);r=np.random.RandomState(8);n=cv2.resize(r.rand(12,60).astype(np.float32),(560,100),interpolation=cv2.INTER_CUBIC)
     for x in range(1168,1673):
         y=int(round(float(YO(x))));a[205:y+5,x]=a[y+6:y+10,x].mean(0);a[205:y+5,x,:3]*=(.80+.16*n[(np.arange(205,y+5)-205)%100,x-1140])[:,None]*np.clip(.55+.45*(np.arange(205,y+5)-235)/40,.5,1)[:,None];k[205:y+6,x]=1 if a[y+6:y+10,x,3].min()>235 else 0
+    for f in(0,1): # the brown seals carry on up and inwards until the canopy arch covers them
+        A,B=(a[:,::-1],k[:,::-1]) if f else (a,k);y0=348;xo=int(np.argmax(A[y0,1130:1300,3]>200))+1130;pf=A[y0-2:y0+3,xo:xo+38].mean(0)
+        for y in range(y0-1,218,-1):
+            t=y0-y;c=xo+.26*t+.0020*t*t;i=int(c);w=c-i;q=pf.copy();q[1:]=pf[1:]*(1-w)+pf[:-1]*w;q[0,:3]=pf[0,:3];A[y,1120:i]=0;B[y,1120:i]=0;A[y,i:i+38]=q;A[y,i,3]=255*(1-w);B[y,i:i+38]=1
     a[...,3]*=k
     bk=np.zeros((1600,2840),np.uint8) # plain wall behind the corner bolts, so no sky shows between the fittings
     for f in(lambda x:x,lambda x:2839-x):cv2.fillPoly(bk,[np.array([(f(x),y) for x,y in((470,1120),(500,1050),(560,1000),(572,968),(640,944),(700,930),(700,1120))],np.int32)],1)
@@ -73,7 +77,7 @@ def patch(D,E,bs,oth):
     if a.sum()<20:return None
     a=cv2.GaussianBlur(a.astype(np.float32),(0,0),.8);ys,xs=np.where(a>.02);u0,v0,u1,v1=xs.min(),ys.min(),xs.max()+1,ys.max()+1;e=E[y0:y1,x0:x1][v0:v1,u0:u1].copy();al=np.clip(e[...,3:],1,255);e[...,:3]=e[...,:3]*255/al;e[...,3]*=a[v0:v1,u0:u1];return x0+u0,y0+v0,e.clip(0,255).astype(np.uint8)
 def go(k,out=G):
-    D=comp('D_'+k,k);S=[];w=W1[k];n='mnpit5' if k=='fw' else 'na-'+k
+    D=comp('D_'+k,k);S=[];w=W1[k];n='mnpit6' if k=='fw' else 'nc-'+k
     for tag in('F','C'):
         if not os.path.exists(SRC+f'{tag}_{k}.png'):continue
         E=comp(f'{tag}_{k}',k)
@@ -91,9 +95,9 @@ def go(k,out=G):
         if x+wd+2>WW:x=0;y+=H+2;H=0
         P.append((im,x,y));M[c]=[int(v) for v in(x,y,wd,h,X,Y)];x+=wd+2;H=max(H,h)
     if P:
-        sh=Image.new('RGBA',(WW,y+H));[sh.paste(Image.fromarray(i),(a,b)) for i,a,b in P];sh.save(out+f'nb-{k}.webp',quality=86,alpha_quality=92,method=6)
+        sh=Image.new('RGBA',(WW,y+H));[sh.paste(Image.fromarray(i),(a,b)) for i,a,b in P];sh.save(out+f'nd-{k}.webp',quality=86,alpha_quality=92,method=6)
     T={c:[round((min(q[0] for q in b[:2])+max(q[2] for q in b[:2]))/2),round((min(q[1] for q in b[:2])+max(q[3] for q in b[:2]))/2)] for c,b in w['c'].items()}
-    print(k,len(S),os.path.getsize(out+n+'.webp')//1024,P and os.path.getsize(out+f'nb-{k}.webp')//1024);return{'m':M,'t':T}
+    print(k,len(S),os.path.getsize(out+n+'.webp')//1024,P and os.path.getsize(out+f'nd-{k}.webp')//1024);return{'m':M,'t':T}
 if __name__=='__main__':
     ks=sys.argv[2].split(',') if len(sys.argv)>2 else ALL;fn='/home/claude/g430/mview.json';J=json.load(open(fn)) if os.path.exists(fn) else {}
     for k in ks:J[k]=go(k)
