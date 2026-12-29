@@ -43,6 +43,9 @@ def comp(n,k):
     if k=='fw':f,fu,mm=F1,FU,MM/255;fd=np.ones_like(m)
     else:f,_=warp(GL,k);fu,_=warp(GU,k);mm,_=warp(MM,k);mm=np.clip(mm/255,0,1);fd=mm[...,2]
     M,S1=mm[...,:1]*(1 if k=='fw' else fd[...,None]),mm[...,1:2]
+    gm=SRC+'G'+n+'.png'
+    if os.path.exists(gm):
+        q=Image.open(gm).convert('RGBA');q=q if q.size==(M.shape[1],M.shape[0]) else q.resize((M.shape[1],M.shape[0]),3);q=np.array(q)[...,3:].astype(np.float32)/255;M=M*(1-q);S1=S1*(1-q)
     s=s.copy();s[...,:3]*=1-S1
     u=fu*fd[...,None];o=s+u*(1-s[...,3:]/255) # arch and glass behind the walls
     return f*M+o*(1-M)
@@ -70,7 +73,7 @@ def patch(D,E,bs,oth):
     if a.sum()<20:return None
     a=cv2.GaussianBlur(a.astype(np.float32),(0,0),.8);ys,xs=np.where(a>.02);u0,v0,u1,v1=xs.min(),ys.min(),xs.max()+1,ys.max()+1;e=E[y0:y1,x0:x1][v0:v1,u0:u1].copy();al=np.clip(e[...,3:],1,255);e[...,:3]=e[...,:3]*255/al;e[...,3]*=a[v0:v1,u0:u1];return x0+u0,y0+v0,e.clip(0,255).astype(np.uint8)
 def go(k,out=G):
-    D=comp('D_'+k,k);S=[];w=W1[k];n='mnpit3' if k=='fw' else 'mw-'+k
+    D=comp('D_'+k,k);S=[];w=W1[k];n='mnpit4' if k=='fw' else 'my-'+k
     for tag in('F','C'):
         if not os.path.exists(SRC+f'{tag}_{k}.png'):continue
         E=comp(f'{tag}_{k}',k)
@@ -88,9 +91,9 @@ def go(k,out=G):
         if x+wd+2>WW:x=0;y+=H+2;H=0
         P.append((im,x,y));M[c]=[int(v) for v in(x,y,wd,h,X,Y)];x+=wd+2;H=max(H,h)
     if P:
-        sh=Image.new('RGBA',(WW,y+H));[sh.paste(Image.fromarray(i),(a,b)) for i,a,b in P];sh.save(out+f'mx-{k}.webp',quality=86,alpha_quality=92,method=6)
+        sh=Image.new('RGBA',(WW,y+H));[sh.paste(Image.fromarray(i),(a,b)) for i,a,b in P];sh.save(out+f'mz-{k}.webp',quality=86,alpha_quality=92,method=6)
     T={c:[round((min(q[0] for q in b[:2])+max(q[2] for q in b[:2]))/2),round((min(q[1] for q in b[:2])+max(q[3] for q in b[:2]))/2)] for c,b in w['c'].items()}
-    print(k,len(S),os.path.getsize(out+n+'.webp')//1024,P and os.path.getsize(out+f'mx-{k}.webp')//1024);return{'m':M,'t':T}
+    print(k,len(S),os.path.getsize(out+n+'.webp')//1024,P and os.path.getsize(out+f'mz-{k}.webp')//1024);return{'m':M,'t':T}
 if __name__=='__main__':
     ks=sys.argv[2].split(',') if len(sys.argv)>2 else ALL;fn='/home/claude/g430/mview.json';J=json.load(open(fn)) if os.path.exists(fn) else {}
     for k in ks:J[k]=go(k)
