@@ -13,8 +13,20 @@ def withglass():
     b=Image.new('RGBA',(2840,1600));b.alpha_composite(Image.open(G+'mn-glass.webp').convert('RGBA').resize((280,280),3),(1280,290));b.alpha_composite(F0);b.alpha_composite(Image.open(G+'mn-scale.webp').convert('RGBA').resize((180,80),3),(1330,530));return b
 # the front panel itself: this is what stays in front of the sides
 # with it go the canopy arch where it comes down in front of the rail, and the corner ahead of it with its placards, ledge and hose
-PG=[(640,0),(640,560),(545,700),(404,1028),(430,1024),(488,1013),(501,1013),(498,1040),(490,1062),(486,1110),(488,1170),(496,1212),(506,1233),(513,1238),(521,1249),(521,1286),(530,1288),(642,1197),(671,1185),(673,1208),(692,1209),(698,1201),(742,1182),(834,1134),
-(834,1481),(838,1482),(862,1482),(862,1700),(1972,1700),(1972,1482),(1997,1482),(1998,1246),(1981,1200),(1981,1124),(2090,1180),(2128,1199),(2148,1198),(2206,1192),(2212,1160),(2224,1129),(2237,1118),(2262,1117),(2296,1128),(2310,1150),(2322,1163),(2332,1205),(2336,1230),(2346,1205),(2353,1165),(2354,1110),(2350,1062),(2342,1040),(2338,1013),(2351,1013),(2409,1024),(2435,1028),(2294,700),(2199,560),(2199,0)]
+# only the instrument panel and the gunsight stay from the old picture. the canopy arch, corners and rails are real parts of the rendered cockpit now
+PG=[(766,744),(1095,583),(1180,580),(1180,528),(1262,520),(1262,398),(1312,398),(1312,520),(1530,520),(1530,398),(1580,398),(1580,560),(1615,570),(1615,613),(1740,613),(2074,744),(2064,770),(2036,800),(2036,985),(1990,990),(1981,1010),(1981,1200),(1998,1246),(1997,1482),(1972,1484),(1577,1498),(1577,1700),(1264,1700),(1264,1498),(862,1484),(838,1482),(834,1481),(834,905),(786,889),(780,766)]
+BOW=[(1166,240),(1166,312),(1146,380),(1146,480),(1170,560),(1180,600),(1660,620),(1680,612),(1660,560),(1694,480),(1694,380),(1674,312),(1674,240)]
+YO=lambda x:np.interp(abs(x-1420),[0,70,120,170,220,250,280],[257,259,267,277,293,304,314])
+def bare(im): # drop the painted arch and carry the top of the windscreen frame up behind the new one
+    a=np.array(im).astype(np.float32);k=np.zeros((1600,2840),np.uint8)
+    for q in(PG,BOW):cv2.fillPoly(k,[np.round(np.array(q)*16).astype(np.int32)],255,cv2.LINE_AA,4)
+    k=k.astype(np.float32)/255;X=np.arange(2840);r=np.random.RandomState(8);n=cv2.resize(r.rand(12,60).astype(np.float32),(560,100),interpolation=cv2.INTER_CUBIC)
+    for x in range(1168,1673):
+        y=int(round(float(YO(x))));a[205:y+5,x]=a[y+6:y+10,x].mean(0);a[205:y+5,x,:3]*=(.80+.16*n[(np.arange(205,y+5)-205)%100,x-1140])[:,None]*np.clip(.55+.45*(np.arange(205,y+5)-235)/40,.5,1)[:,None];k[205:y+6,x]=1 if 1168<=x<=1672 else 0
+    a[...,3]*=k
+    bk=np.zeros((1600,2840),np.uint8) # plain wall behind the corner bolts, so no sky shows between the fittings
+    for f in(lambda x:x,lambda x:2839-x):cv2.fillPoly(bk,[np.array([(f(x),y) for x,y in((470,1120),(500,1050),(560,1000),(572,968),(640,944),(700,930),(700,1120))],np.int32)],1)
+    w=(bk>0)&(a[...,3]<128);a[w]=(16,66,76,255);return Image.fromarray(a.clip(0,255).astype(np.uint8))
 m=np.zeros((1600,2840),np.uint8);cv2.fillPoly(m,[np.round(np.array(PG)*16).astype(np.int32)],255,cv2.LINE_AA,4);m=cv2.GaussianBlur(m,(0,0),.6).astype(np.float32)/255
 sh=cv2.GaussianBlur(np.roll(m,14,0),(0,0),13)*(1-m)*.55 # shadow the panel throws on the wall behind it
 yy,xx=np.mgrid[0:1600,0:2840].astype(np.float32);sm=lambda t:np.clip(t,0,1)**2*(3-2*np.clip(t,0,1));fade=np.minimum(sm((xx-6)/110),sm((2834-xx)/110))*sm((1598-yy)/60)
@@ -25,7 +37,7 @@ def ld(n):
 def foot(im): # the old side boxes under the panel go; what is left is the dark of the footwell
     a=np.array(im).astype(np.float32);w=np.zeros((1600,2840),np.float32);w[1484:,834:926]=1;w[1484:,1908:2000]=1;w=cv2.GaussianBlur(w,(0,0),1.2)[...,None];w[:1482]=0
     t=np.repeat(a[:,940:941,:3],2840,1);t=cv2.GaussianBlur(t,(0,0),6);a[...,:3]=a[...,:3]*(1-w)+t*w;return Image.fromarray(a.clip(0,255).astype(np.uint8))
-F0=foot(clear(F0));GL=pre(withglass());F1=pre(F0);GU=pre(withglass());FU=pre(F0)
+F0=bare(foot(F0));GL=pre(withglass());F1=pre(F0);GU=pre(withglass());FU=pre(F0)
 def comp(n,k):
     s=ld(n)
     if k=='fw':f,fu,mm=F1,FU,MM/255;fd=np.ones_like(m)
@@ -58,7 +70,7 @@ def patch(D,E,bs,oth):
     if a.sum()<20:return None
     a=cv2.GaussianBlur(a.astype(np.float32),(0,0),.8);ys,xs=np.where(a>.02);u0,v0,u1,v1=xs.min(),ys.min(),xs.max()+1,ys.max()+1;e=E[y0:y1,x0:x1][v0:v1,u0:u1].copy();al=np.clip(e[...,3:],1,255);e[...,:3]=e[...,:3]*255/al;e[...,3]*=a[v0:v1,u0:u1];return x0+u0,y0+v0,e.clip(0,255).astype(np.uint8)
 def go(k,out=G):
-    D=comp('D_'+k,k);S=[];w=W1[k];n='mnpit2' if k=='fw' else 'mu-'+k
+    D=comp('D_'+k,k);S=[];w=W1[k];n='mnpit3' if k=='fw' else 'mw-'+k
     for tag in('F','C'):
         if not os.path.exists(SRC+f'{tag}_{k}.png'):continue
         E=comp(f'{tag}_{k}',k)
@@ -76,9 +88,9 @@ def go(k,out=G):
         if x+wd+2>WW:x=0;y+=H+2;H=0
         P.append((im,x,y));M[c]=[int(v) for v in(x,y,wd,h,X,Y)];x+=wd+2;H=max(H,h)
     if P:
-        sh=Image.new('RGBA',(WW,y+H));[sh.paste(Image.fromarray(i),(a,b)) for i,a,b in P];sh.save(out+f'mv-{k}.webp',quality=86,alpha_quality=92,method=6)
+        sh=Image.new('RGBA',(WW,y+H));[sh.paste(Image.fromarray(i),(a,b)) for i,a,b in P];sh.save(out+f'mx-{k}.webp',quality=86,alpha_quality=92,method=6)
     T={c:[round((min(q[0] for q in b[:2])+max(q[2] for q in b[:2]))/2),round((min(q[1] for q in b[:2])+max(q[3] for q in b[:2]))/2)] for c,b in w['c'].items()}
-    print(k,len(S),os.path.getsize(out+n+'.webp')//1024,P and os.path.getsize(out+f'mv-{k}.webp')//1024);return{'m':M,'t':T}
+    print(k,len(S),os.path.getsize(out+n+'.webp')//1024,P and os.path.getsize(out+f'mx-{k}.webp')//1024);return{'m':M,'t':T}
 if __name__=='__main__':
     ks=sys.argv[2].split(',') if len(sys.argv)>2 else ALL;fn='/home/claude/g430/mview.json';J=json.load(open(fn)) if os.path.exists(fn) else {}
     for k in ks:J[k]=go(k)
